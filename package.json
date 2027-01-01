@@ -10,6 +10,7 @@
   },
   "scripts": {
     "assets": "bash tools/tiles/build.sh",
+    "assets:fetch": "tools/tiles/fetch.sh",
     "dev:server": "npm run dev -w @worldwar/server",
     "dev:client": "npm run dev -w @worldwar/client",
     "build": "npm run build -w @worldwar/client",

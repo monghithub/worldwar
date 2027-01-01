@@ -15,8 +15,8 @@ BattleRoom.store = new Store(process.env.WORLDWAR_DB ?? path('../../../data/worl
 DecisionLog.dir = process.env.WORLDWAR_LOGS ?? (process.env.WORLDWAR_DB ? `${process.env.WORLDWAR_DB}.decisiones` : path('../../../data/decisiones'));
 
 // En producción se entra con Google y solo quien esté dado de alta (docs/despliegue.md). En local no hay lista.
-const { WORLDWAR_ADMINS: admins, WORLDWAR_JUGADORES: players = '/data/jugadores.json', WORLDWAR_CLAVE: key = '' } = process.env;
-const access = admins ? new Access(admins, players, key) : null;
+const { WORLDWAR_ADMINS: admins, WORLDWAR_JUGADORES: players = '/data/jugadores.json', WORLDWAR_CLAVE: key = '', WORLDWAR_CLAVE_CONSOLA: consoleKey = '' } = process.env;
+const access = admins ? new Access(admins, players, key, consoleKey) : null;
 
 const server = new Server({
   greet: false,

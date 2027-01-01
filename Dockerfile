@@ -1,4 +1,4 @@
-# El cliente se compila antes (npm run build): sus texturas no están en git y pesan 190 MB de descarga.
+# El cliente se compila antes (npm run build): sus texturas no están en git (npm run assets:fetch).
 FROM node:22-alpine
 ENV NODE_ENV=production PORT=2567 WORLDWAR_DB=/data/worldwar.db
 WORKDIR /app

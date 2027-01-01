@@ -1,6 +1,6 @@
 # Despliegue
 
-Un contenedor detrás de Traefik, con HTTPS de Let's Encrypt y acceso con Google: `oauth2-proxy` identifica la cuenta y el juego comprueba que está en su lista de jugadores. El contenedor no abre puertos en el servidor.
+Un contenedor detrás de Traefik, con HTTPS de Let's Encrypt y acceso con Google: `oauth2-proxy` identifica la cuenta y el juego comprueba que está en su lista de jugadores. El contenedor solo abre un puerto en `127.0.0.1`, para la consola del servidor.
 
 ## Primera vez
 
@@ -25,24 +25,41 @@ Una baja corta la conexión al momento. En Gmail, los puntos y lo que siga a un 
 
 Administrar el juego no da acceso a nada más del servidor.
 
+### Gestión desde otra consola
+
+Con `CLAVE_CONSOLA` en el `.env` (otra clave, también con `openssl rand -hex 32`), un programa del mismo servidor puede gestionar la lista en `http://127.0.0.1:18567/api/players`. Envía la clave en `X-WorldWar-Consola` y el correo de quien hace el cambio en `X-Consola-Quien`. `GET` lee, `POST` da de alta y `DELETE` da de baja, con `{"email": "…"}`; `DELETE /api/players/asks` descarta una solicitud. Ese programa responde de comprobar que la persona puede administrar. Sin la clave, el canal está cerrado.
+
 ## Cada versión
 
+Basta con subir a `main`:
+
+1. **CI en GitHub** (`.github/workflows/ci.yml`): tipos, pruebas, guiones de despliegue, vulnerabilidades y pruebas con navegador (sala, portada y jugadores).
+2. **Imagen:** se construye, se arranca como en producción y se comprueba que sin permiso no entra nadie. Solo si todo está en verde y es `main`, se publica en `ghcr.io/monghithub/worldwar`.
+3. **Servidor:** un cron ejecuta `deploy/actualizar.sh` cada 5 minutos. Si hay versión nueva y nadie está conectado, la pone en marcha. Si no arranca sana, o deja entrar sin permiso, vuelve a la anterior y no la reintenta.
+
+El servidor va a buscar la versión; GitHub no tiene ninguna clave suya. El estado queda en la última línea de `~/log/worldwar-cd.log`: `OK`, `PENDIENTE` (hay alguien conectado o falta instalar `compose.yaml`) o `ERROR`.
+
+### Preparar el servidor
+
 ```bash
-npm run assets                              # solo la primera vez
-SERVIDOR=<alias ssh> deploy/desplegar.sh
+SERVIDOR=<alias ssh> deploy/instalar.sh
 ```
 
-Compila el cliente, construye la imagen, la envía por SSH y espera a que esté sana. Las texturas no están en git, así que la imagen se construye en un equipo que las tenga.
+Instala `compose.yaml`, `actualizar.sh` y el cron. Hay que repetirlo cuando cambie alguno de esos dos ficheros. Es a propósito: `compose.yaml` decide los permisos del contenedor, y una imagen publicada no debe poder cambiarlos sola. Mientras no se instala, la versión nueva queda `PENDIENTE`.
+
+### A mano
+
+`SERVIDOR=<alias ssh> deploy/desplegar.sh` construye en el equipo y envía la imagen por SSH, sin esperar a que se vayan los jugadores. Sirve si GitHub no está disponible.
 
 Al desplegar se corta la conexión unos segundos. Las partidas se guardan cada 15 segundos.
 
 ## Volver atrás
 
 ```bash
-SERVIDOR=<alias ssh> deploy/desplegar.sh <etiqueta anterior>
+SERVIDOR=<alias ssh> deploy/desplegar.sh <commit anterior>
 ```
 
-El script rechaza las imágenes que no comprueban la lista de jugadores. Las etiquetas disponibles salen con `docker images worldwar`. Una versión antigua puede no entender partidas guardadas por una más nueva.
+Se guardan las 4 últimas imágenes (`docker images worldwar`). La vuelta atrás se respeta hasta que se publique otra versión en `main`. El script rechaza las imágenes que no comprueban la lista de jugadores. Una versión antigua puede no entender partidas guardadas por una más nueva.
 
 ## Datos
 
