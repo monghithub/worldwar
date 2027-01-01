@@ -10,8 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run typecheck
@@ -22,20 +22,19 @@ jobs:
 
   navegador:
     runs-on: ubuntu-latest
+    strategy: { matrix: { prueba: [room, home, players] } }
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run assets:fetch
       - run: npm run build
-      - run: npm run e2e:room
-      - run: npm run e2e:home
-      - run: npm run e2e:players
-      - uses: actions/upload-artifact@v4
+      - run: npm run e2e:${{ matrix.prueba }}
+      - uses: actions/upload-artifact@v7
         if: failure()
-        with: { name: capturas, path: data/shots, if-no-files-found: ignore }
+        with: { name: "capturas-${{ matrix.prueba }}", path: data/shots, if-no-files-found: ignore }
 
   # La imagen se prueba siempre y solo se publica desde main, cuando todo lo demás está en verde. El servidor la recoge de ahí.
   imagen:
@@ -45,8 +44,8 @@ jobs:
     permissions: { contents: read, packages: write }
     env: { IMAGEN: ghcr.io/monghithub/worldwar }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run assets:fetch
