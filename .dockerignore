@@ -1,0 +1,8 @@
+*
+!package.json
+!package-lock.json
+!packages
+**/node_modules
+packages/*/test
+packages/client/public
+packages/client/src

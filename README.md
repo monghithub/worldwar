@@ -30,6 +30,7 @@ En la portada se elige entre jugar contra otra persona, contra una inteligencia 
 | `packages/sim` | Motor de reglas puro, catálogo, rutas, efemérides y datos de países |
 | `packages/server` | Servidor autoritativo (Colyseus) y partidas guardadas (SQLite) |
 | `packages/client` | Mapa y ciudad en Babylon.js, paneles con lit-html, banderas con simulación de tela |
+| `deploy`, `Dockerfile` | Producción: [docs/despliegue.md](docs/despliegue.md) |
 | `tools/tiles` | Generación de texturas, fronteras, datos de países y banderas |
 | `tools/e2e` | Pruebas con clientes y navegadores reales |
 | `tools/ia` | IA por consola, torneos y ajuste del termómetro |
