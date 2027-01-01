@@ -35,12 +35,12 @@ describe('quién puede entrar', () => {
     for (let i = 0; i < 60; i++) a.ask(`u${i}@ejemplo.com`); expect(a.list().asks).toHaveLength(50);
   });
   it('no arranca con clave corta, sin administradores o con la lista dañada', () => {
-    expect(() => new Access(admins, file, '')).toThrow(); writeFileSync(file, '{mal'); expect(open).toThrow(); rmSync(file); writeFileSync(admins, '#\n'); expect(open).toThrow();
+    expect(() => new Access(admins, file, '')).toThrow(); expect(() => new Access(admins, file, key, key)).toThrow(); writeFileSync(file, '{mal'); expect(open).toThrow(); rmSync(file); writeFileSync(admins, '#\n'); expect(open).toThrow();
   });
 });
 
 it('por HTTP: filtra antes del juego y solo administra quien debe', async () => {
-  const a = open(), server = a.server(), app = express(); let reached = 0;
+  const other = 'c'.repeat(32), a = new Access(admins, file, key, other), server = a.server(), app = express(); let reached = 0;
   app.use((_q, _r, next) => { reached++; next(); }); a.routes(app); app.get('/', (_q, r) => { r.send('juego'); });
   server.on('request', app); server.on('upgrade', (_q, s) => { reached++; s.write('HTTP/1.1 101 x\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n'); });
   await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
@@ -57,5 +57,9 @@ it('por HTTP: filtra antes del juego y solo administra quien debe', async () => 
   expect([await call('GET', '/', BERTO), await call('GET', '/api/players', BERTO), await call('POST', '/api/players', BERTO, { email: CLARA }), await socket(BERTO)]).toEqual([200, 403, 403, 101]);
   expect(await call('DELETE', '/api/players', ANA, { email: BERTO })).toBe(200); await dropped;
   expect(await call('GET', '/', BERTO)).toBe(403); expect(JSON.parse(readFileSync(file, 'utf8')).players).toEqual([]);
+  // La consola del servidor: su clave vale para la lista y para nada más
+  const remote = (method: string, path: string, k: string, body?: object, who = CLARA) => fetch(`${origin}${path}`, { method, headers: { 'X-WorldWar-Consola': k, 'X-Consola-Quien': who, 'Content-Type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) }).then(r => r.status);
+  expect([await remote('GET', '/api/players', other), await remote('GET', '/', other), await remote('GET', '/api/playersx', other), await remote('GET', '/api/players', key), await remote('GET', '/api/players', ''), await remote('GET', '/api/players', other, undefined, '')]).toEqual([200, 403, 403, 403, 403, 403]);
+  expect(await remote('POST', '/api/players', other, { email: BERTO })).toBe(200); expect(a.list().players[0]).toMatchObject({ email: BERTO, by: CLARA }); expect(await call('GET', '/', CLARA)).toBe(403);
   server.closeAllConnections(); server.close();
 });

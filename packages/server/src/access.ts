@@ -32,10 +32,12 @@ export class Access {
   private readonly sockets = new Map<string, Set<Duplex>>();
   private readonly file: string;
   private readonly key: string;
+  private readonly consoleKey: string;
 
-  constructor(adminsFile: string, file: string, key: string) {
-    this.file = file; this.key = key;
+  constructor(adminsFile: string, file: string, key: string, consoleKey = '') {
+    this.file = file; this.key = key; this.consoleKey = consoleKey;
     if (key.length < 32) throw new Error('WORLDWAR_CLAVE necesita al menos 32 caracteres');
+    if (consoleKey && (consoleKey.length < 32 || consoleKey === key)) throw new Error('WORLDWAR_CLAVE_CONSOLA necesita al menos 32 caracteres y ser distinta de WORLDWAR_CLAVE');
     this.admins = new Map(parseList(readFileSync(adminsFile, 'utf8')).map(e => [account(e), e]));
     if (!this.admins.size) throw new Error(`No hay ningún administrador en ${adminsFile}`);
     if (existsSync(file)) this.book = JSON.parse(readFileSync(file, 'utf8')) as Book;
@@ -45,6 +47,14 @@ export class Access {
   who({ headers }: Headers): string | null {
     const email = clean(headers['x-auth-request-email']);
     return same(String(headers['x-worldwar-clave'] ?? ''), this.key) && valid(email) ? email : null;
+  }
+  /**
+   * Quién firma un cambio hecho desde la consola del servidor, o null si no viene de ella. Tiene su propia clave, solo sirve
+   * para la API de jugadores, y es ella quien comprueba que la persona puede administrar.
+   */
+  fromConsole(req: Headers & Pick<IncomingMessage, 'url'>): string | null {
+    const email = clean(req.headers['x-consola-quien']);
+    return this.consoleKey && /^\/api\/players(\/|\?|$)/.test(req.url ?? '') && same(String(req.headers['x-worldwar-consola'] ?? ''), this.consoleKey) && valid(email) ? email : null;
   }
   isAdmin = (email: string | null): boolean => !!email && this.admins.has(account(email));
   allowed = (email: string | null): boolean => !!email && (this.isAdmin(email) || this.book.players.some(p => account(p.email) === account(email)));
@@ -85,6 +95,7 @@ export class Access {
     const server = createServer(), emit = server.emit.bind(server) as (event: string, ...args: unknown[]) => boolean;
     server.emit = ((event: string, ...args: unknown[]) => {
       if (event !== 'request' && event !== 'upgrade') return emit(event, ...args);
+      if (event === 'request' && this.fromConsole(args[0] as IncomingMessage)) return emit(event, ...args);
       const email = this.who(args[0] as IncomingMessage);
       if (this.allowed(email)) { if (event === 'upgrade') this.track(email!, args[1] as Duplex); return emit(event, ...args); }
       if (event === 'upgrade') (args[1] as Duplex).end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
@@ -101,14 +112,15 @@ export class Access {
   /** API de la ventana «Jugadores». El permiso se comprueba en cada petición, no solo al pintar el botón. */
   routes(app: Application): void {
     const admin = (req: Request, res: Response): string | null => {
-      const email = this.who(req); res.set('Cache-Control', 'no-store');
+      const remote = this.fromConsole(req), email = this.who(req); res.set('Cache-Control', 'no-store');
+      if (remote) return remote;
       if (this.isAdmin(email)) return email;
       res.status(403).json({ error: 'Solo para administradores' }); return null;
     };
     const change = (act: (email: string, by: string) => string | null) => (req: Request, res: Response) => {
       const by = admin(req, res); if (!by) return;
       // La sesión de Google vale para todo el dominio: sin esto, otra web del dominio podría dar altas en tu nombre
-      if (!req.headers.origin || !URL.canParse(req.headers.origin) || new URL(req.headers.origin).host !== req.headers.host) { res.status(403).json({ error: 'Petición de otra página' }); return; }
+      if (!this.fromConsole(req) && (!req.headers.origin || !URL.canParse(req.headers.origin) || new URL(req.headers.origin).host !== req.headers.host)) { res.status(403).json({ error: 'Petición de otra página' }); return; }
       const error = act(clean((req.body as { email?: unknown } | undefined)?.email), by);
       if (error) res.status(400).json({ error }); else res.json(this.list());
     };

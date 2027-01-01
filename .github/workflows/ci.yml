@@ -1,19 +1,69 @@
-name: CI
+name: CI/CD
 on:
   push: { branches: [main] }
   pull_request:
 permissions: { contents: read }
+# En main solo interesa la última versión: así una ejecución vieja no publica encima de una nueva
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
-      - run: npm run e2e:room
+      - run: shellcheck deploy/*.sh tools/tiles/fetch.sh
+      - run: deploy/actualizar.test.sh
       - run: npm audit --audit-level=high
+
+  navegador:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { prueba: [room, home, players] } }
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run assets:fetch
+      - run: npm run build
+      - run: npm run e2e:${{ matrix.prueba }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: "capturas-${{ matrix.prueba }}", path: data/shots, if-no-files-found: ignore }
+
+  # La imagen se prueba siempre y solo se publica desde main, cuando todo lo demás está en verde. El servidor la recoge de ahí.
+  imagen:
+    needs: [check, navegador]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, packages: write }
+    env: { IMAGEN: ghcr.io/monghithub/worldwar }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run assets:fetch
+      - run: npm run build
+      - name: Construir
+        run: |
+          # Reutiliza las capas ya publicadas que no cambian (texturas, dependencias): el servidor no las vuelve a descargar
+          docker build -t "$IMAGEN:$GITHUB_SHA" --cache-from "$IMAGEN:main" --build-arg BUILDKIT_INLINE_CACHE=1 \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "worldwar.compose=$(sha256sum deploy/compose.yaml | cut -d' ' -f1)" .
+      - name: Arranca y no deja pasar a nadie sin permiso
+        run: deploy/probar-imagen.sh "$IMAGEN:$GITHUB_SHA"
+      - name: Publicar
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env: { TOKEN: "${{ github.token }}" }
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGEN:$GITHUB_SHA" "$IMAGEN:main"
+          docker push "$IMAGEN:$GITHUB_SHA"
+          docker push "$IMAGEN:main"

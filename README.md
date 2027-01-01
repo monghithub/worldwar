@@ -9,7 +9,7 @@ Casos de uso: [`docs/casos-de-uso.md`](docs/casos-de-uso.md). Números: [`docs/r
 
 ```bash
 npm install
-npm run assets   # descarga ~190 MB de NASA y Natural Earth y genera las texturas (curl, ffmpeg, python3 con Pillow y numpy)
+npm run assets:fetch   # texturas ya generadas (24 MB); para rehacerlas desde NASA y Natural Earth: npm run assets
 npm run build
 npm start        # http://localhost:2567
 ```
@@ -38,7 +38,7 @@ En la portada se elige entre jugar contra otra persona, contra una inteligencia 
 
 ## Pruebas
 
-`npm run typecheck`, `npm test` y `npm run e2e:room` corren en CI. `npm run check:clean` repite esos pasos en una copia nueva, solo con lo que va al repositorio.
+En GitHub corren los tipos, las pruebas, `npm run e2e:room`, `e2e:home`, `e2e:players` y una prueba de la imagen. Lo que llega a `main` en verde se despliega solo ([docs/despliegue.md](docs/despliegue.md)). `npm run check:clean` repite esos pasos en una copia nueva, solo con lo que va al repositorio.
 `npm run check` pasa todo, también los navegadores (unos 5 minutos).
 `npm run e2e:duel` (dos navegadores, de la sala a la rendición), `npm run e2e:shots` (vistas y FPS) y `npm run e2e:assault` (misiles y asalto) necesitan Chrome, GPU, las texturas y `npm run build`.
 Con `MODE=webgl` delante, las dos últimas prueban WebGL2. Las capturas quedan en `data/shots`.

@@ -1,4 +1,4 @@
-# Producción detrás de Traefik: HTTPS, acceso con Google y ningún puerto abierto en el anfitrión.
+# Producción detrás de Traefik: HTTPS, acceso con Google y ningún puerto accesible desde fuera.
 services:
   worldwar:
     image: ${IMAGEN:?Define IMAGEN en .env}
@@ -9,6 +9,9 @@ services:
       TZ: Europe/Madrid
       WORLDWAR_ADMINS: /acceso/admins.txt
       WORLDWAR_CLAVE: ${CLAVE:?Define CLAVE en .env (openssl rand -hex 32)}
+      WORLDWAR_CLAVE_CONSOLA: ${CLAVE_CONSOLA:-}
+    # Solo para la consola del propio servidor: no es accesible desde fuera
+    ports: ["127.0.0.1:${PUERTO_CONSOLA:-18567}:2567"]
     volumes: ["datos:/data", "./acceso:/acceso:ro"]
     group_add: ["${GRUPO:?Define GRUPO en .env (id -g del usuario de despliegue)}"]
     read_only: true
