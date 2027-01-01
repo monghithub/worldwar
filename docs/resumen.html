@@ -19,9 +19,9 @@ p{max-width:68ch;margin:0 0 14px}section>p{margin-inline:0}
 a{color:#a9d0ff}a:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
 img{display:block;width:100%;height:auto}
 figure{margin:0}figcaption{font-size:15px;color:var(--soft);margin-top:8px}.sea figcaption{color:#d5e2f3}
-header{min-height:min(88vh,760px);display:flex;align-items:center;padding:40px max(5vw,16px);background:#000 url(resumen/portada.webp) no-repeat right 4vw center/auto min(100%,58vw)}
-header>div{max-width:min(520px,44vw)}header p{margin-top:18px}
-nav{position:sticky;top:0;z-index:2;background:#05080f;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 max(5vw,16px)}
+header{background:#000;padding:28px max(5vw,16px)}
+header>div{max-width:1180px;margin-inline:auto;display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center}header p{margin-top:18px}header img{max-width:640px;justify-self:end}
+nav{position:sticky;top:0;z-index:2;background:#05080f;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 max(5vw,16px,calc(50vw - 590px))}
 nav a{flex:none;padding:13px 14px;text-decoration:none;color:var(--ink);font-size:16px}nav a:first-child{padding-left:0}nav a:hover{text-decoration:underline}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:24px;margin:30px 0 0}
 .nums b{display:block;font-size:44px;line-height:1.1}.nums span{color:#d5e2f3}
@@ -40,17 +40,17 @@ ol.time{list-style:none;margin:26px 0 0;padding:0;columns:2;column-gap:44px}
 ul{margin:0;padding-left:20px;max-width:70ch}li{margin-bottom:8px}.time li{margin:0}
 pre{background:#05080f;border:1px solid var(--line);padding:16px;overflow-x:auto;font-size:15px}code{overflow-wrap:anywhere}
 footer{font-size:15px;color:var(--soft)}
-@media(max-width:700px){header{align-items:flex-end;min-height:620px;background-size:auto 400px;background-position:center top;padding-top:400px}header>div{max-width:none}
+@media(max-width:700px){header>div{grid-template-columns:1fr;gap:8px}header img{order:-1;max-width:400px;justify-self:center}
 ol.time{columns:1}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:10px 0}td{border:0;padding:2px 0}.bar{grid-template-columns:104px 1fr}}
 @media print{nav{display:none}}
 </style>
 </head>
 <body>
-<header><div>
+<header><div><div>
 <h1>WorldWar, de una idea a un juego completo</h1>
 <p class="lead">Un juego de estrategia en el navegador sobre una Tierra, una Luna y un sistema solar a escala real. Se juega contra otra persona, con ella o contra una inteligencia.</p>
 <p>Estado a 1 de enero de 2027. Proyecto personal.</p>
-</div></header>
+</div><img src="resumen/portada.webp" alt="La Tierra del juego, con España, Argelia y Francia coloreadas por su dueño" width="700" height="720"></div></header>
 <nav aria-label="Secciones"><a href="#jugar">Jugar</a><a href="#modos">Modos</a><a href="#sistemas">Sistemas</a><a href="#espacio">Espacio</a><a href="#ia">Inteligencias</a><a href="#graficos">Gráficos</a><a href="#dentro">Por dentro</a><a href="#ciclos">Cronología</a><a href="#falta">Qué falta</a></nav>
 
 <section class="band sea">
@@ -66,7 +66,7 @@ ol.time{columns:1}table,tbody,tr,td{display:block}thead{display:none}tr{border-b
 <p>Cada jugador elige nombre, color, país de origen y bandera: la suya, la de otro país o una diseñada. Las banderas ondean con simulación de tela.</p>
 <p>Cada país tiene un recurso y una rama de estudios como especialidad, y produce según su PIB real. Desde ahí se construye, se investiga, se negocia, se espía y se conquista. Un minuto real es una hora de juego a velocidad normal.</p>
 <p><strong>Regla de victoria en Conquista:</strong> conservar la capital enemiga 24 horas de juego o controlar el 60 % de la producción mundial. También se gana si el rival se rinde.</p>
-</div><figure><img src="resumen/partida.webp" alt="Partida en curso con el panel del país abierto y España marcada en el globo" loading="lazy" width="1280" height="800"><figcaption>La ficha de un país y el mapa durante una partida.</figcaption></figure></div>
+</div><figure><img src="resumen/partida.webp" alt="Partida en curso con el panel del país abierto y España marcada en el globo" width="1280" height="800"><figcaption>La ficha de un país y el mapa durante una partida.</figcaption></figure></div>
 <div class="list">
 <div><h3>Contra otra persona</h3><p>Cada una desde su navegador, conectadas al mismo servidor.</p></div>
 <div><h3>Individual</h3><p>Contra una inteligencia del juego. Permite volver atrás y probar otra decisión.</p></div>
@@ -108,8 +108,8 @@ ol.time{columns:1}table,tbody,tr,td{display:block}thead{display:none}tr{border-b
 <div><h3>Mundo vivo</h3><p>Dilemas, pandemias, guerras entre vecinos, clima que se calienta, Juegos Mundiales y un periódico en el que se puede colar un bulo.</p></div>
 </div>
 <div class="two gap">
-<figure><img src="resumen/asalto.webp" alt="Vista de una ciudad con edificios, humo y tres banderas francesas en los objetivos" loading="lazy" width="1280" height="720"><figcaption>La conquista de una capital baja a pie de calle: pelotones, artillería, humo y edificios que se derrumban.</figcaption></figure>
-<figure><img src="resumen/equipo.webp" alt="Panel de defensa planetaria con un escudo cifrado y la votación de mejoras" loading="lazy" width="1280" height="1066"><figcaption>Defensa en equipo: una persona ve los signos del escudo y la otra, la tabla para descifrarlos.</figcaption></figure>
+<figure><img src="resumen/asalto.webp" alt="Vista de una ciudad con edificios, humo y tres banderas francesas en los objetivos" width="1280" height="720"><figcaption>La conquista de una capital baja a pie de calle: pelotones, artillería, humo y edificios que se derrumban.</figcaption></figure>
+<figure><img src="resumen/equipo.webp" alt="Panel de defensa planetaria con un escudo cifrado y la votación de mejoras" width="1280" height="1066"><figcaption>Defensa en equipo: una persona ve los signos del escudo y la otra, la tabla para descifrarlos.</figcaption></figure>
 </div>
 </section>
 
@@ -122,7 +122,7 @@ ol.time{columns:1}table,tbody,tr,td{display:block}thead{display:none}tr{border-b
 <h3 class="gap">A los mandos</h3>
 <p>Aterrizaje manual, sobrevuelos para ganar velocidad, conducción de un rover y búsqueda de exoplanetas. El servidor repite la física de cada vuelo, así que la nota no se puede falsear.</p>
 </div>
-<figure><img src="resumen/titan.webp" alt="Aterrizaje manual en Titán con dos plataformas, estrecha y ancha" loading="lazy" width="1280" height="800"><figcaption>Aterrizaje en Titán. La gravedad se suaviza para que todos los mundos se puedan jugar.</figcaption></figure>
+<figure><img src="resumen/titan.webp" alt="Aterrizaje manual en Titán con dos plataformas, estrecha y ancha" width="1280" height="800"><figcaption>Aterrizaje en Titán. La gravedad se suaviza para que todos los mundos se puedan jugar.</figcaption></figure>
 </div>
 </section>
 
@@ -130,7 +130,7 @@ ol.time{columns:1}table,tbody,tr,td{display:block}thead{display:none}tr{border-b
 <h2>Inteligencias que enseñan cómo deciden</h2>
 <p>Ven lo mismo que vería una persona en su lugar, sin trampas. El panel Análisis muestra cada decisión: las opciones, su puntuación, el motivo, lo que rechazaron las reglas y qué había cambiado seis horas después.</p>
 <div class="two gap">
-<figure><img src="resumen/analisis.webp" alt="Panel Análisis con las decisiones de la Conquistadora y los datos que veía" loading="lazy" width="1280" height="800"><figcaption>La Conquistadora explica por qué vende tierras raras.</figcaption></figure>
+<figure><img src="resumen/analisis.webp" alt="Panel Análisis con las decisiones de la Conquistadora y los datos que veía" width="1280" height="800"><figcaption>La Conquistadora explica por qué vende tierras raras.</figcaption></figure>
 <div><h3>Liga de 56 partidas en Conquista</h3>
 <p class="key"><span class="w">Gana</span><span class="u">Sin decidir</span><span class="l">Pierde</span></p>
 <div id="liga">
@@ -156,10 +156,10 @@ ol.time{columns:1}table,tbody,tr,td{display:block}thead{display:none}tr{border-b
 <h2>Una Tierra que se reconoce</h2>
 <p>Imágenes de la NASA y fronteras de Natural Earth, con luces nocturnas, Sol y Luna donde están de verdad en cada fecha.</p>
 <div class="two gap">
-<figure><img src="resumen/eclipse.webp" alt="La sombra de la Luna sobre el norte de África durante el eclipse del 2 de agosto de 2027" loading="lazy" width="1280" height="800"><figcaption>El eclipse total del 2 de agosto de 2027, calculado a partir de las posiciones reales.</figcaption></figure>
-<figure><img src="resumen/aurora.webp" alt="Aurora verde en torno al polo norte magnético" loading="lazy" width="1280" height="800"><figcaption>Auroras, más intensas con tormenta solar.</figcaption></figure>
-<figure><img src="resumen/antes.webp" alt="Nubes pixeladas vistas de cerca" loading="lazy" width="900" height="506"><figcaption>Antes: de cerca, las nubes se veían a cuadros.</figcaption></figure>
-<figure><img src="resumen/despues.webp" alt="Nubes con bordes irregulares y naturales vistas de cerca" loading="lazy" width="900" height="506"><figcaption>Después: bordes naturales, sombra y movimiento. El detalle fino es generado, no cartografía.</figcaption></figure>
+<figure><img src="resumen/eclipse.webp" alt="La sombra de la Luna sobre el norte de África durante el eclipse del 2 de agosto de 2027" width="1280" height="800"><figcaption>El eclipse total del 2 de agosto de 2027, calculado a partir de las posiciones reales.</figcaption></figure>
+<figure><img src="resumen/aurora.webp" alt="Aurora verde en torno al polo norte magnético" width="1280" height="800"><figcaption>Auroras, más intensas con tormenta solar.</figcaption></figure>
+<figure><img src="resumen/antes.webp" alt="Nubes pixeladas vistas de cerca" width="900" height="506"><figcaption>Antes: de cerca, las nubes se veían a cuadros.</figcaption></figure>
+<figure><img src="resumen/despues.webp" alt="Nubes con bordes irregulares y naturales vistas de cerca" width="900" height="506"><figcaption>Después: bordes naturales, sombra y movimiento. El detalle fino es generado, no cartografía.</figcaption></figure>
 </div>
 </section>
 
