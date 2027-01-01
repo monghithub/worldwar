@@ -19,6 +19,8 @@ export function account(email: string): string {
 }
 /** Un correo por línea; `#` abre un comentario. */
 export const parseList = (text: string): string[] => text.split('\n').map(l => clean(l.replace(/#.*/, ''))).filter(valid);
+/** La sesión de Google vale para todo el dominio: una página de otra web no puede actuar en nombre de quien juega. */
+export const foreign = ({ headers: { origin, host } }: Headers): boolean => !!origin && (!URL.canParse(origin) || new URL(origin).host !== host);
 const same = (a: string, b: string) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 
 /**
@@ -96,13 +98,13 @@ export class Access {
     server.emit = ((event: string, ...args: unknown[]) => {
       if (event !== 'request' && event !== 'upgrade') return emit(event, ...args);
       if (event === 'request' && this.fromConsole(args[0] as IncomingMessage)) return emit(event, ...args);
-      const email = this.who(args[0] as IncomingMessage);
-      if (this.allowed(email)) { if (event === 'upgrade') this.track(email!, args[1] as Duplex); return emit(event, ...args); }
+      const req = args[0] as IncomingMessage, email = this.who(req), known = this.allowed(email);
+      if (known && !((event === 'upgrade' || !/^(GET|HEAD)$/.test(req.method ?? '')) && foreign(req))) { if (event === 'upgrade') this.track(email!, args[1] as Duplex); return emit(event, ...args); }
       if (event === 'upgrade') (args[1] as Duplex).end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
       else {
-        if (email) try { this.ask(email); } catch (e) { console.error('No se ha podido apuntar la solicitud:', e); }
+        if (email && !known) try { this.ask(email); } catch (e) { console.error('No se ha podido apuntar la solicitud:', e); }
         (args[1] as ServerResponse).writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' })
-          .end(email ? `${email} todavía no puede entrar en WorldWar. Tu solicitud ha quedado apuntada: pide a quien administra el juego que la acepte.\n` : 'Acceso no permitido.\n');
+          .end(email && !known ? `${email} todavía no puede entrar en WorldWar. Tu solicitud ha quedado apuntada: pide a quien administra el juego que la acepte.\n` : 'Acceso no permitido.\n');
       }
       return true;
     }) as Server['emit'];
@@ -119,8 +121,7 @@ export class Access {
     };
     const change = (act: (email: string, by: string) => string | null) => (req: Request, res: Response) => {
       const by = admin(req, res); if (!by) return;
-      // La sesión de Google vale para todo el dominio: sin esto, otra web del dominio podría dar altas en tu nombre
-      if (!this.fromConsole(req) && (!req.headers.origin || !URL.canParse(req.headers.origin) || new URL(req.headers.origin).host !== req.headers.host)) { res.status(403).json({ error: 'Petición de otra página' }); return; }
+      if (!this.fromConsole(req) && (!req.headers.origin || foreign(req))) { res.status(403).json({ error: 'Petición de otra página' }); return; }
       const error = act(clean((req.body as { email?: unknown } | undefined)?.email), by);
       if (error) res.status(400).json({ error }); else res.json(this.list());
     };

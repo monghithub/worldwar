@@ -31,6 +31,6 @@ it('sirve la copia comprimida solo a quien la entiende', async () => {
 });
 it('el navegador guarda lo que no cambia y pregunta siempre por la portada', async () => {
   expect((await get('/assets/a-1.js', 'br')).h['cache-control']).toMatch(/immutable/); expect((await get('/tiles/mar.webp', 'br')).h['cache-control']).toBe('private, max-age=86400');
-  expect((await get('/', 'br')).h['cache-control']).toBe('private, no-cache');
+  const home = (await get('/', 'br')).h; expect(home['cache-control']).toBe('private, no-cache'); expect(home['content-security-policy']).toMatch(/frame-ancestors 'none'/);
 });
 it('no sale de su carpeta', async () => { for (const p of ['/../package.json', '/%2e%2e/package.json', '/nada.js']) expect((await get(p, 'br')).status).toBeGreaterThanOrEqual(400); });

@@ -10,6 +10,7 @@ En el servidor, como el usuario de despliegue, crea `/home/deploy/apps/worldwar/
 IMAGEN=pendiente
 DOMINIO=juego.ejemplo.com
 MIDDLEWARES=auth-cualquiera@docker
+RED=<red de Docker donde solo están Traefik y el juego; si falta, proxy>
 GRUPO=<id -g del usuario de despliegue>
 CLAVE=<openssl rand -hex 32>
 ```
@@ -47,7 +48,7 @@ El servidor va a buscar la versión; GitHub no tiene ninguna clave suya. El esta
 SERVIDOR=<alias ssh> deploy/instalar.sh
 ```
 
-Instala `compose.yaml`, `actualizar.sh` y el cron. Hay que repetirlo cuando cambie alguno de esos dos ficheros. Es a propósito: `compose.yaml` decide los permisos del contenedor, y una imagen publicada no debe poder cambiarlos sola. Mientras no se instala, la versión nueva queda `PENDIENTE`.
+Instala `compose.yaml`, `actualizar.sh`, `copia.sh` y el cron. Hay que repetirlo cuando cambie alguno de esos ficheros. Es a propósito: `compose.yaml` decide los permisos del contenedor, y una imagen publicada no debe poder cambiarlos sola. Mientras no se instala, la versión nueva queda `PENDIENTE`.
 
 ### A mano
 
@@ -65,7 +66,7 @@ Se guardan las 4 últimas imágenes (`docker images worldwar`). La vuelta atrás
 
 ## Datos
 
-Partidas, resultados y decisiones de las IA están en el volumen `worldwar_datos`. No hay copia automática.
+Partidas, resultados y decisiones de las IA están en el volumen `worldwar_datos`. Cada noche `deploy/copia.sh` guarda las partidas, los resultados y la lista de jugadores en `~/copias/worldwar` (14 días). Esas copias están en el mismo servidor: conviene llevarlas también fuera.
 
 ## Límites
 
