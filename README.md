@@ -1,0 +1,60 @@
+# WorldWar
+
+Juego de estrategia global 1 contra 1 en el navegador, sobre una Tierra y una Luna a escala real.
+Economía, estudios, ejércitos, conquista, diplomacia, espacio y asaltos a capitales, en trece modos. Se juega contra otra persona, con ella o contra una inteligencia.
+Resumen ilustrado de todo lo hecho: [`docs/resumen.html`](docs/resumen.html) (ábrelo en el navegador; GitHub solo enseña el código).
+Casos de uso: [`docs/casos-de-uso.md`](docs/casos-de-uso.md). Números: [`docs/reglas.md`](docs/reglas.md), generado desde el código con `npm run docs`.
+
+## Arrancar
+
+```bash
+npm install
+npm run assets   # descarga ~190 MB de NASA y Natural Earth y genera las texturas (curl, ffmpeg, python3 con Pillow y numpy)
+npm run build
+npm start        # http://localhost:2567
+```
+
+El primer jugador crea la partida y pasa el enlace al segundo. Cada jugador abre esa dirección; desde otro equipo, `http://<ip-del-servidor>:2567`.
+WebGPU solo funciona en `localhost` o con HTTPS: por IP y HTTP el juego usa WebGL2.
+
+Desarrollo: `npm run dev:server` y `npm run dev:client` (http://localhost:5173).
+
+## Jugar solo y estudiar a las IA
+
+En la portada se elige entre jugar contra otra persona, contra una inteligencia del juego, ver IA contra IA o conectar una IA por consola (`npm run ia`). El panel Análisis explica cada decisión. Los torneos sin navegador se lanzan con `npm run torneo`. Todo está en [docs/inteligencias.md](docs/inteligencias.md).
+
+## Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `packages/sim` | Motor de reglas puro, catálogo, rutas, efemérides y datos de países |
+| `packages/server` | Servidor autoritativo (Colyseus) y partidas guardadas (SQLite) |
+| `packages/client` | Mapa y ciudad en Babylon.js, paneles con lit-html, banderas con simulación de tela |
+| `tools/tiles` | Generación de texturas, fronteras, datos de países y banderas |
+| `tools/e2e` | Pruebas con clientes y navegadores reales |
+| `tools/ia` | IA por consola, torneos y ajuste del termómetro |
+| `tools/dev` | Comprobación completa, documentación generada y copias |
+
+## Pruebas
+
+`npm run typecheck`, `npm test` y `npm run e2e:room` corren en CI. `npm run check:clean` repite esos pasos en una copia nueva, solo con lo que va al repositorio.
+`npm run check` pasa todo, también los navegadores (unos 5 minutos).
+`npm run e2e:duel` (dos navegadores, de la sala a la rendición), `npm run e2e:shots` (vistas y FPS) y `npm run e2e:assault` (misiles y asalto) necesitan Chrome, GPU, las texturas y `npm run build`.
+Con `MODE=webgl` delante, las dos últimas prueban WebGL2. Las capturas quedan en `data/shots`.
+
+## Convenios
+
+- Metros y doble precisión en CPU. Ejes: X = 0°/0°, Y = polo norte, Z = 90° E.
+- El mundo es fijo a la Tierra: giran el Sol, la Luna y las estrellas.
+- El servidor envía a cada jugador solo lo que puede ver, y rutas en lugar de posiciones; el cliente las evalúa con el reloj común.
+
+## Fuentes y licencias
+
+Proyecto personal, no comercial.
+
+- NASA: Blue Marble, Black Marble, GIBS/VIIRS (nubes del 15-7-2023), SVS CGI Moon Kit y Deep Star Maps 2020.
+- Natural Earth: fronteras, países y ciudades (dominio público).
+- Planetas: texturas de [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0, reescaladas.
+- Banderas: [flag-icons](https://github.com/lipis/flag-icons), MIT.
+
+Decisiones: [`docs/adr`](docs/adr).

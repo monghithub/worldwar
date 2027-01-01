@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorldWar: qué se ha hecho</title>
+<style>
+:root{color-scheme:dark;--bg:#05080f;--sea:#12376a;--deep:#0b1f3d;--ink:#f2f5f9;--soft:#b9c5d6;--line:#2b3f5e;--clay:#f0986a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+.band>*{max-width:1180px;margin-inline:auto}
+.sea{background:var(--sea)}.deep{background:var(--deep)}
+h1,h2,h3{line-height:1.12;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,64px)}h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:18px}h3{font-size:20px;margin-bottom:6px}
+p{max-width:68ch;margin:0 0 14px}section>p{margin-inline:0}
+.lead{font-size:20px}
+a{color:#a9d0ff}a:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+img{display:block;width:100%;height:auto}
+figure{margin:0}figcaption{font-size:15px;color:var(--soft);margin-top:8px}.sea figcaption{color:#d5e2f3}
+header{min-height:min(88vh,760px);display:flex;align-items:center;padding:40px max(5vw,16px);background:#000 url(resumen/portada.webp) no-repeat right 4vw center/auto min(100%,58vw)}
+header>div{max-width:min(520px,44vw)}header p{margin-top:18px}
+nav{position:sticky;top:0;z-index:2;background:#05080f;border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;padding:13px 14px;text-decoration:none;color:var(--ink);font-size:16px}nav a:first-child{padding-left:0}nav a:hover{text-decoration:underline}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:24px;margin:30px 0 0}
+.nums b{display:block;font-size:44px;line-height:1.1}.nums span{color:#d5e2f3}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:34px;align-items:start}
+.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 34px;margin-top:26px}
+.list p{margin:0;color:var(--soft)}.sea .list p{color:#d5e2f3}
+.gap{margin-top:34px}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;vertical-align:top;padding:11px 16px 11px 0;border-bottom:1px solid var(--line)}th:first-child,td:first-child{font-weight:700;white-space:nowrap}
+.bar{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;margin:9px 0;font-size:16px}
+.bar i{display:flex;height:26px;font-style:normal;font-size:14px;font-weight:700;color:#08101d;gap:2px}
+.bar i span{display:flex;align-items:center;justify-content:center;flex-basis:0;overflow:hidden}
+.w{background:#8fc4ff}.u{background:#8592a6}.l{background:var(--clay)}
+.key span{padding:2px 8px;color:#08101d;font-size:14px;font-weight:700;margin-right:6px}
+ol.time{list-style:none;margin:26px 0 0;padding:0;columns:2;column-gap:44px}
+.time li{break-inside:avoid;padding:10px 0;border-bottom:1px solid var(--line)}.time b{display:block}.time span{color:var(--soft);font-size:16px}
+ul{margin:0;padding-left:20px;max-width:70ch}li{margin-bottom:8px}.time li{margin:0}
+pre{background:#05080f;border:1px solid var(--line);padding:16px;overflow-x:auto;font-size:15px}code{overflow-wrap:anywhere}
+footer{font-size:15px;color:var(--soft)}
+@media(max-width:700px){header{align-items:flex-end;min-height:620px;background-size:auto 400px;background-position:center top;padding-top:400px}header>div{max-width:none}
+ol.time{columns:1}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid var(--line);padding:10px 0}td{border:0;padding:2px 0}.bar{grid-template-columns:104px 1fr}}
+@media print{nav{display:none}}
+</style>
+</head>
+<body>
+<header><div>
+<h1>WorldWar, de una idea a un juego completo</h1>
+<p class="lead">Un juego de estrategia en el navegador sobre una Tierra, una Luna y un sistema solar a escala real. Se juega contra otra persona, con ella o contra una inteligencia.</p>
+<p>Estado a 1 de enero de 2027. Proyecto personal.</p>
+</div></header>
+<nav aria-label="Secciones"><a href="#jugar">Jugar</a><a href="#modos">Modos</a><a href="#sistemas">Sistemas</a><a href="#espacio">Espacio</a><a href="#ia">Inteligencias</a><a href="#graficos">Gráficos</a><a href="#dentro">Por dentro</a><a href="#ciclos">Cronología</a><a href="#falta">Qué falta</a></nav>
+
+<section class="band sea">
+<h2>Lo que hay hoy</h2>
+<p class="lead">El juego funciona de principio a fin: se crea una partida, se invita a otra persona por enlace, se juega, se guarda y se ve el resumen final.</p>
+<p>Primero se implementaron los casos de uso de conquista. Después, 31 ciclos de mejoras con cinco ideas cada uno, apuntadas como issues y todas cerradas.</p>
+<div class="nums"><div><b>13</b><span>modos de juego</span></div><div><b>8</b><span>inteligencias rivales</span></div><div><b>242</b><span>territorios reales</span></div><div><b>24</b><span>unidades</span></div><div><b>39</b><span>estudios</span></div><div><b>155</b><span>mejoras cerradas</span></div><div><b>230</b><span>pruebas del motor</span></div></div>
+</section>
+
+<section class="band" id="jugar">
+<div class="two"><div>
+<h2>Cómo se juega</h2>
+<p>Cada jugador elige nombre, color, país de origen y bandera: la suya, la de otro país o una diseñada. Las banderas ondean con simulación de tela.</p>
+<p>Cada país tiene un recurso y una rama de estudios como especialidad, y produce según su PIB real. Desde ahí se construye, se investiga, se negocia, se espía y se conquista. Un minuto real es una hora de juego a velocidad normal.</p>
+<p><strong>Regla de victoria en Conquista:</strong> conservar la capital enemiga 24 horas de juego o controlar el 60 % de la producción mundial. También se gana si el rival se rinde.</p>
+</div><figure><img src="resumen/partida.webp" alt="Partida en curso con el panel del país abierto y España marcada en el globo" loading="lazy" width="1280" height="800"><figcaption>La ficha de un país y el mapa durante una partida.</figcaption></figure></div>
+<div class="list">
+<div><h3>Contra otra persona</h3><p>Cada una desde su navegador, conectadas al mismo servidor.</p></div>
+<div><h3>Individual</h3><p>Contra una inteligencia del juego. Permite volver atrás y probar otra decisión.</p></div>
+<div><h3>Campaña</h3><p>Ocho misiones encadenadas, con estrellas según lo que se tarde.</p></div>
+<div><h3>IA contra IA</h3><p>Dos inteligencias juegan y tú miras por qué decide cada una.</p></div>
+<div><h3>IA por consola</h3><p>Un programa o un modelo de lenguaje juega desde tu terminal.</p></div>
+<div><h3>Móvil</h3><p>La pantalla se adapta a 412 píxeles de ancho. Probado solo con emulación.</p></div>
+</div>
+</section>
+
+<section class="band deep" id="modos">
+<h2>Trece modos, trece formas de ganar</h2>
+<p>Cada modo tiene en el juego una tarjeta con su objetivo, cómo se juega, cómo se gana y cómo se pierde. Se pueden combinar hasta tres modificadores por partida.</p>
+<table><thead><tr><th>Modo</th><th>En qué consiste</th><th>Cómo se gana</th></tr></thead><tbody>
+<tr><td>Conquista</td><td>La guerra completa, de las fronteras a la Luna.</td><td>Conservar la capital enemiga 24 horas o tener el 60 % de la producción mundial.</td></tr>
+<tr><td>Guerra relámpago</td><td>Todo va más deprisa.</td><td>Conservar la capital enemiga 6 horas. A las 48 horas gana quien más produce.</td></tr>
+<tr><td>Las siete llaves</td><td>Siete territorios puntúan cada hora.</td><td>Llegar a 150 puntos.</td></tr>
+<tr><td>Guerra Fría</td><td>Sin ataques directos: aliados, ciencia y espacio.</td><td>Reunir 1.000 de influencia. Si la tensión llega a 100, hay guerra abierta.</td></tr>
+<tr><td>Carrera espacial</td><td>Del primer satélite a otros mundos.</td><td>Sumar 40 puntos en hitos espaciales.</td></tr>
+<tr><td>Defensa de la Tierra</td><td>Los dos en el mismo bando.</td><td>Aguantar diez oleadas. Se gana o se pierde juntos.</td></tr>
+<tr><td>Ajedrez planetario</td><td>Por turnos de seis horas de juego.</td><td>Conservar la capital enemiga 24 horas o tener el 45 % de la producción mundial.</td></tr>
+<tr><td>Imperio y Resistencia</td><td>Un bando gobierna diez países; el otro, uno.</td><td>La Resistencia, si libera seis. El Imperio, si aguanta 120 horas.</td></tr>
+<tr><td>Guerra de sombras</td><td>Solo cuentan los agentes.</td><td>Sumar 100 puntos con operaciones y capturas.</td></tr>
+<tr><td>La capital oculta</td><td>Cada Gobierno se esconde en uno de sus países.</td><td>Conquistar el escondite. A las 160 horas gana quien más produce.</td></tr>
+<tr><td>El cerco</td><td>Una tormenta se cierra y arruina lo que queda fuera.</td><td>Dominar más dentro del ojo a las 84 horas, o conservar la capital enemiga 24 horas.</td></tr>
+<tr><td>La vuelta al mundo</td><td>Una bandera en cada continente habitado.</td><td>Mantener los seis durante 12 horas seguidas, o conservar la capital enemiga 24 horas.</td></tr>
+<tr><td>Botín final</td><td>Cooperar y después decidir en secreto.</td><td>Aguantar seis oleadas y repartir, o quedárselo todo. Si los dos son codiciosos, pierden los dos.</td></tr>
+</tbody></table>
+</section>
+
+<section class="band" id="sistemas">
+<h2>Más que mover ejércitos</h2>
+<div class="list">
+<div><h3>Economía</h3><p>Siete recursos, mercado mundial, rutas comerciales, préstamos, bolsa, subastas a sobre cerrado, contratos y seis megaproyectos únicos.</p></div>
+<div><h3>Ciencia y diseño</h3><p>Ocho ramas de estudios. Dos estudios de ramas distintas se combinan en una tecnología nueva, y las unidades admiten hasta tres módulos.</p></div>
+<div><h3>Ejército</h3><p>Tierra, mar y aire, con suministro, flanqueo, veteranía, generales, paracaidistas y misiles. El clima y el invierno influyen.</p></div>
+<div><h3>Espionaje</h3><p>Agentes, dobles, durmientes, ciberataques y señuelos. Al espía se le busca por pistas geográficas reales.</p></div>
+<div><h3>Diplomacia</h3><p>Neutrales con opinión propia, bloques regionales, asamblea de la ONU, teléfono rojo, trueques, tratados con fianza y apuestas.</p></div>
+<div><h3>Mundo vivo</h3><p>Dilemas, pandemias, guerras entre vecinos, clima que se calienta, Juegos Mundiales y un periódico en el que se puede colar un bulo.</p></div>
+</div>
+<div class="two gap">
+<figure><img src="resumen/asalto.webp" alt="Vista de una ciudad con edificios, humo y tres banderas francesas en los objetivos" loading="lazy" width="1280" height="720"><figcaption>La conquista de una capital baja a pie de calle: pelotones, artillería, humo y edificios que se derrumban.</figcaption></figure>
+<figure><img src="resumen/equipo.webp" alt="Panel de defensa planetaria con un escudo cifrado y la votación de mejoras" loading="lazy" width="1280" height="1066"><figcaption>Defensa en equipo: una persona ve los signos del escudo y la otra, la tabla para descifrarlos.</figcaption></figure>
+</div>
+</section>
+
+<section class="band sea" id="espacio">
+<h2>El sistema solar también se conquista</h2>
+<p>Están los planetas, 20 lunas y 8 asteroides y planetas enanos en sus órbitas reales. Cada mundo tiene una expedición de tres pasos que deja una mejora permanente.</p>
+<div class="two gap">
+<div>
+<ul><li>Satélites, estaciones, cápsulas tripuladas y naves mineras.</li><li>Bases lunares que se asaltan a ras de suelo.</li><li>Marte se transforma en cuatro etapas visibles.</li><li>Colonias con ánimo propio, que pueden independizarse.</li><li>Asteroides, tormentas solares, naves nodriza y un leviatán que amenazan a todo el planeta.</li><li>Un arca interestelar, que abre otra forma de ganar.</li></ul>
+<h3 class="gap">A los mandos</h3>
+<p>Aterrizaje manual, sobrevuelos para ganar velocidad, conducción de un rover y búsqueda de exoplanetas. El servidor repite la física de cada vuelo, así que la nota no se puede falsear.</p>
+</div>
+<figure><img src="resumen/titan.webp" alt="Aterrizaje manual en Titán con dos plataformas, estrecha y ancha" loading="lazy" width="1280" height="800"><figcaption>Aterrizaje en Titán. La gravedad se suaviza para que todos los mundos se puedan jugar.</figcaption></figure>
+</div>
+</section>
+
+<section class="band" id="ia">
+<h2>Inteligencias que enseñan cómo deciden</h2>
+<p>Ven lo mismo que vería una persona en su lugar, sin trampas. El panel Análisis muestra cada decisión: las opciones, su puntuación, el motivo, lo que rechazaron las reglas y qué había cambiado seis horas después.</p>
+<div class="two gap">
+<figure><img src="resumen/analisis.webp" alt="Panel Análisis con las decisiones de la Conquistadora y los datos que veía" loading="lazy" width="1280" height="800"><figcaption>La Conquistadora explica por qué vende tierras raras.</figcaption></figure>
+<div><h3>Liga de 56 partidas en Conquista</h3>
+<p class="key"><span class="w">Gana</span><span class="u">Sin decidir</span><span class="l">Pierde</span></p>
+<div id="liga">
+<div class="bar">Conquistadora<i><span class="w" style="flex-grow:11">11</span><span class="u" style="flex-grow:1">1</span><span class="l" style="flex-grow:2">2</span></i></div>
+<div class="bar">Aprendiz<i><span class="w" style="flex-grow:9">9</span><span class="u" style="flex-grow:1">1</span><span class="l" style="flex-grow:4">4</span></i></div>
+<div class="bar">Estratega<i><span class="w" style="flex-grow:9">9</span><span class="u" style="flex-grow:1">1</span><span class="l" style="flex-grow:4">4</span></i></div>
+<div class="bar">Sombra<i><span class="w" style="flex-grow:8">8</span><span class="l" style="flex-grow:6">6</span></i></div>
+<div class="bar">Diplomática<i><span class="w" style="flex-grow:7">7</span><span class="u" style="flex-grow:3">3</span><span class="l" style="flex-grow:4">4</span></i></div>
+<div class="bar">Científica<i><span class="w" style="flex-grow:5">5</span><span class="u" style="flex-grow:1">1</span><span class="l" style="flex-grow:8">8</span></i></div>
+<div class="bar">Recluta<i><span class="w" style="flex-grow:1">1</span><span class="u" style="flex-grow:2">2</span><span class="l" style="flex-grow:11">11</span></i></div>
+<div class="bar">Al azar<i><span class="u" style="flex-grow:3">3</span><span class="l" style="flex-grow:11">11</span></i></div>
+</div>
+<p class="gap">Son 14 partidas por inteligencia: bastan para separar los extremos, pero no para ordenar las del centro.</p></div>
+</div>
+<div class="list">
+<div><h3>Laboratorio</h3><p>Torneos en el navegador y crianza de inteligencias nuevas por selección.</p></div>
+<div><h3>Consejo y diseñador</h3><p>Pregunta qué harían en tu lugar o crea una inteligencia con tus propios valores.</p></div>
+<div><h3>Datos para estudiar</h3><p>Las decisiones se descargan en JSONL. Hay un termómetro de victoria y un juego de adivinar qué eligió.</p></div>
+</div>
+</section>
+
+<section class="band deep" id="graficos">
+<h2>Una Tierra que se reconoce</h2>
+<p>Imágenes de la NASA y fronteras de Natural Earth, con luces nocturnas, Sol y Luna donde están de verdad en cada fecha.</p>
+<div class="two gap">
+<figure><img src="resumen/eclipse.webp" alt="La sombra de la Luna sobre el norte de África durante el eclipse del 2 de agosto de 2027" loading="lazy" width="1280" height="800"><figcaption>El eclipse total del 2 de agosto de 2027, calculado a partir de las posiciones reales.</figcaption></figure>
+<figure><img src="resumen/aurora.webp" alt="Aurora verde en torno al polo norte magnético" loading="lazy" width="1280" height="800"><figcaption>Auroras, más intensas con tormenta solar.</figcaption></figure>
+<figure><img src="resumen/antes.webp" alt="Nubes pixeladas vistas de cerca" loading="lazy" width="900" height="506"><figcaption>Antes: de cerca, las nubes se veían a cuadros.</figcaption></figure>
+<figure><img src="resumen/despues.webp" alt="Nubes con bordes irregulares y naturales vistas de cerca" loading="lazy" width="900" height="506"><figcaption>Después: bordes naturales, sombra y movimiento. El detalle fino es generado, no cartografía.</figcaption></figure>
+</div>
+</section>
+
+<section class="band" id="dentro">
+<h2>Cómo está construido</h2>
+<div class="list">
+<div><h3>Motor de reglas</h3><p>TypeScript puro y determinista: con la misma semilla y las mismas órdenes sale la misma partida. Lo usan el servidor, las pruebas y el laboratorio.</p></div>
+<div><h3>Servidor</h3><p>Colyseus sobre Node 22, con partidas guardadas en SQLite. Valida cada orden y envía a cada jugador solo lo que puede ver.</p></div>
+<div><h3>Cliente</h3><p>Babylon.js 9 con WebGPU, y WebGL2 de respaldo. Paneles con lit-html.</p></div>
+</div>
+<div class="two gap"><div>
+<h3>Calidad</h3>
+<ul><li>230 pruebas del motor y pruebas con navegadores reales.</li><li>La comprobación completa incluye los dos motores gráficos y la pantalla móvil.</li><li>Una copia limpia se instala, compila y pasa los mismos pasos que la integración continua.</li><li>Hay límites de tiempo y tamaño por paso, vigilados por pruebas.</li></ul>
+</div><div>
+<h3>Documentación</h3>
+<ul><li><a href="reglas.md">Reglas en números</a>, generadas desde el código.</li><li><a href="casos-de-uso.md">Casos de uso</a> y la prueba que cubre cada uno.</li><li><a href="inteligencias.md">Inteligencias</a>: cómo deciden y cómo conectar una.</li><li><a href="journal.md">Diario</a> de todos los ciclos.</li><li>Cuatro decisiones de arquitectura en <code>docs/adr</code>.</li></ul>
+</div></div>
+<h3 class="gap">Arrancarlo</h3>
+<pre tabindex="0"><code>npm install
+npm run assets   # descarga y genera las texturas (unos 190 MB)
+npm run build
+npm start        # http://localhost:2567</code></pre>
+</section>
+
+<section class="band deep" id="ciclos">
+<h2>Cronología de los 31 ciclos</h2>
+<p>Todos en la madrugada del 1 de enero de 2027, agrupados por tema.</p>
+<ol class="time">
+<li><b>1. Modos de juego</b><span>Cinco modos y economías igualables</span></li>
+<li><b>2. Sistema solar</b><span>Lunas, asteroides, expediciones y naves</span></li>
+<li><b>3. Defensa planetaria</b><span>Asteroides, tormentas solares y modo cooperativo</span></li>
+<li><b>4. Mundo vivo</b><span>Mercado, dilemas, ONU y periódico</span></li>
+<li><b>5. Espionaje</b><span>Agentes, dobles, señuelos y teléfono rojo</span></li>
+<li><b>6. Ejército</b><span>Veteranía, doctrinas, paracaidistas e invierno</span></li>
+<li><b>7. Experiencia</b><span>Sonido, consejos, atajos y repetición</span></li>
+<li><b>8. Economía</b><span>Megaproyectos, rutas, préstamos y presupuestos</span></li>
+<li><b>9. Combate urbano</b><span>Generales, artillería, humo y noche</span></li>
+<li><b>10. Frontera espacial</b><span>Asaltos lunares, Marte y arca interestelar</span></li>
+<li><b>11. Modos, segunda ronda</b><span>Turnos, modos asimétricos y reto del día</span></li>
+<li><b>12. Mundo vivo, segunda ronda</b><span>Bloques, pandemia, clima y Juegos Mundiales</span></li>
+<li><b>13. Sistema solar, segunda ronda</b><span>Señales, corsarios, colonias y un cometa</span></li>
+<li><b>14. Defensa planetaria, segunda ronda</b><span>Composición de asteroides, semilla y leviatán</span></li>
+<li><b>15. Experiencia, segunda ronda</b><span>Primeros pasos, buscador y crónica</span></li>
+<li><b>16. Combate urbano, segunda ronda</b><span>Objetivos nuevos, helicópteros y minas</span></li>
+<li><b>17. Espionaje, segunda ronda</b><span>Caza de espías, desertores y ciberataques</span></li>
+<li><b>18. Economía, segunda ronda</b><span>Contratos, subastas, bolsa y fragua</span></li>
+<li><b>19. Ejército, segunda ronda</b><span>Suministro, flanqueo y guerrilla</span></li>
+<li><b>20. Juego individual e inteligencias</b><span>Ocho inteligencias, consola y panel Análisis</span></li>
+<li><b>21. Modos, tercera ronda</b><span>Capital oculta, cerco, vuelta al mundo y botín</span></li>
+<li><b>22. Laboratorio de inteligencias</b><span>Consejo, diseñador y clasificación</span></li>
+<li><b>23. Juego individual, segunda ronda</b><span>Campaña, volver atrás y ventajas</span></li>
+<li><b>24. Lo que se ve</b><span>Eclipses, auroras, apagones y cámara</span></li>
+<li><b>25. Laboratorio de inteligencias, tercera ronda</b><span>Torneos, crianza y termómetro</span></li>
+<li><b>26. A los mandos</b><span>Aterrizaje, sobrevuelo, rover y exoplanetas</span></li>
+<li><b>27. Que se entienda</b><span>Ayudas, guía visual y móvil</span></li>
+<li><b>28. Defensa en equipo</b><span>Escudo cifrado, cañón de dos llaves y jefes</span></li>
+<li><b>29. Calidad</b><span>Copia limpia, reglas generadas y presupuestos</span></li>
+<li><b>30. Mesa de negociación</b><span>Trueques, tratados y apuestas</span></li>
+<li><b>31. La Tierra de cerca</b><span>Nubes, suelo, oleaje y ocaso</span></li>
+</ol>
+</section>
+
+<section class="band" id="falta">
+<h2>Qué falta por comprobar</h2>
+<p>Las pruebas automáticas dicen que el juego funciona, no que sea divertido ni que esté equilibrado. Eso necesita personas.</p>
+<ul><li>Nadie ha jugado aún una partida completa. La dificultad y la duración salen de simulaciones.</li><li>El móvil no se ha probado en un teléfono real.</li><li>La IA por consola solo se ha probado con el programa de ejemplo, no con un modelo de lenguaje.</li><li>La clasificación que enseña el juego es anterior a que las inteligencias supieran negociar.</li><li>En los eclipses, el halo azul de la atmósfera no se oscurece.</li></ul>
+<h3 class="gap">Decisiones tomadas</h3>
+<ul><li>La regla de victoria de Conquista se queda como está.</li><li>El proyecto es personal, no comercial.</li></ul>
+</section>
+
+<footer class="band deep"><p>Imágenes: capturas del juego. Texturas de la NASA y del USGS; planetas de <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0, reescaladas. Fronteras y ciudades de Natural Earth. Banderas de <a href="https://github.com/lipis/flag-icons">flag-icons</a>, MIT.</p></footer>
+</body>
+</html>

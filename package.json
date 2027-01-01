@@ -1,0 +1,48 @@
+{
+  "name": "worldwar",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "assets": "bash tools/tiles/build.sh",
+    "dev:server": "npm run dev -w @worldwar/server",
+    "dev:client": "npm run dev -w @worldwar/client",
+    "build": "npm run build -w @worldwar/client",
+    "start": "npm run start -w @worldwar/server",
+    "typecheck": "tsc -p packages/sim && tsc -p packages/server && tsc -p packages/client",
+    "test": "vitest run",
+    "docs": "node --import tsx tools/dev/reglas.mts",
+    "check": "tools/dev/check.sh",
+    "check:clean": "tools/dev/clean.sh",
+    "e2e:room": "tools/e2e/serve.sh 2599 bash -c 'node --import tsx tools/e2e/room.mjs $URL'",
+    "e2e:duel": "mkdir -p data/shots && tools/e2e/serve.sh 2598 bash -c 'node tools/e2e/duel.mjs $URL data/shots'",
+    "e2e:earth": "mkdir -p data/shots && export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && tools/e2e/serve.sh 2585 bash -c 'node tools/e2e/earth.mjs $URL data/shots ${TAG:-ahora} $MODE'",
+    "e2e:shots": "mkdir -p data/shots && export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && tools/e2e/serve.sh 2597 bash -c 'node tools/e2e/shots.mjs $URL data/shots $MODE'",
+    "e2e:assault": "mkdir -p data/shots && export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && tools/e2e/serve.sh 2595 bash -c 'node tools/e2e/assault.mjs $URL data/shots $MODE'",
+    "e2e:home": "export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && mkdir -p data/shots && tools/e2e/serve.sh 2594 sh -c 'node tools/e2e/home.mjs $URL data/shots'",
+    "e2e:solo": "mkdir -p data/shots && tools/e2e/serve.sh 2592 sh -c 'node tools/e2e/solo.mjs $URL data/shots'",
+    "ia": "node --import tsx tools/ia/consola.mts",
+    "torneo": "node --import tsx tools/ia/torneo.mts",
+    "e2e:sky": "mkdir -p data/shots && tools/e2e/serve.sh 2591 sh -c 'node tools/e2e/sky.mjs $URL data/shots $MODE'",
+    "e2e:mobile": "mkdir -p data/shots && tools/e2e/serve.sh 2588 sh -c 'node tools/e2e/mobile.mjs $URL data/shots'",
+    "e2e:team": "export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && mkdir -p data/shots && tools/e2e/serve.sh 2587 sh -c 'node tools/e2e/team.mjs $URL data/shots'",
+    "e2e:deals": "export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && mkdir -p data/shots && tools/e2e/serve.sh 2586 sh -c 'node tools/e2e/deals.mjs $URL data/shots'",
+    "e2e:helm": "export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && mkdir -p data/shots && tools/e2e/serve.sh 2589 sh -c 'node tools/e2e/helm.mjs $URL data/shots'",
+    "e2e:turns": "mkdir -p data/shots && tools/e2e/serve.sh 2593 sh -c 'node tools/e2e/turns.mjs $URL data/shots'"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
+  }
+}
