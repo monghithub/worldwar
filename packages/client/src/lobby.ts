@@ -7,6 +7,7 @@ import { campaign, launch } from './campaign.ts';
 import { openLab, openObservatory } from './lab.ts';
 import { forgetGame, keptGames } from './games.ts';
 import { guideCard, WAYS, type Way } from './guides.ts';
+import { canManage, openPlayers, pending, refreshAdmin } from './players.ts';
 import { brainOptions, brainOrder, designer } from './mindPanel.ts';
 import { flagCanvas } from './ui.ts';
 
@@ -22,7 +23,7 @@ const local = {
 };
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
-export async function refreshOpen(): Promise<void> { [local.open, local.results, local.ranks] = await Promise.all([openGames().catch(() => []), pastGames().catch(() => []), ladder().catch(() => [])]); app.render(); }
+export async function refreshOpen(): Promise<void> { [local.open, local.results, local.ranks] = await Promise.all([openGames().catch(() => []), pastGames().catch(() => []), ladder().catch(() => [])]); await refreshAdmin(); app.render(); }
 
 /** Marcador entre los dos jugadores de la última partida. */
 function record(): TemplateResult | typeof nothing {
@@ -51,7 +52,7 @@ export function welcome(join: (code: string, name: string) => Promise<void>): Te
     <form @submit=${(e: Event) => { e.preventDefault(); void go(local.code ? local.code : newCode()); }}>
       <label>Tu nombre<input name="name" maxlength="24" autocomplete="nickname" .value=${live(local.name)} @input=${(e: InputEvent) => { local.name = (e.target as HTMLInputElement).value; }} autofocus /></label>
       <label>Código de partida <span class="dim">(vacío para crear una nueva)</span><input name="code" maxlength="12" autocomplete="off" .value=${live(local.code)} @input=${(e: InputEvent) => { local.code = (e.target as HTMLInputElement).value.toUpperCase().replace(/[^A-Z0-9]/g, ''); app.render(); }} /></label>
-      <button class="primary" ?disabled=${local.busy} ?hidden=${choosing && way() === 'campaign'}>${local.busy ? 'Conectando…' : local.code ? (invited ? 'Aceptar la invitación' : 'Entrar en la partida') : 'Crear partida'}</button>${choosing ? html` <button type="button" @click=${openObservatory}>Observatorio</button> <button type="button" @click=${openLab}>Laboratorio de IA</button>` : nothing}
+      <button class="primary" ?disabled=${local.busy} ?hidden=${choosing && way() === 'campaign'}>${local.busy ? 'Conectando…' : local.code ? (invited ? 'Aceptar la invitación' : 'Entrar en la partida') : 'Crear partida'}</button>${choosing ? html` <button type="button" @click=${openObservatory}>Observatorio</button> <button type="button" @click=${openLab}>Laboratorio de IA</button>${canManage() ? html` <button type="button" @click=${openPlayers}>Jugadores${pending() ? html` <b class="badge" aria-label="${pending()} solicitudes">${pending()}</b>` : nothing}</button>` : nothing}` : nothing}
       ${local.error ? html`<p class="error" role="alert">${local.error}</p>` : nothing}
     </form>
     ${local.open.length ? html`<h2>Esperando rival</h2><ul class="open">${local.open.map(g => html`<li><span>${g.host}</span><button @click=${() => go(g.code)} ?disabled=${local.busy}>Jugar contra ${g.host}</button></li>`)}</ul>` : nothing}

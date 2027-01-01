@@ -15,7 +15,8 @@ RUN mkdir /data && chown node /data
 USER node
 VOLUME ["/data"]
 EXPOSE 2567
+# Un 403 también vale: está vivo y pide permiso
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s \
-  CMD node -e "fetch('http://127.0.0.1:2567/api/open',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+  CMD node -e "fetch('http://127.0.0.1:2567/api/open',{signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.status<500?0:1),()=>process.exit(1))"
 # Node 22 ejecuta TypeScript sin compilar
 CMD ["node", "--disable-warning=ExperimentalWarning", "packages/server/src/index.ts"]

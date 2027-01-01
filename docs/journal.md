@@ -240,3 +240,10 @@ Trabajo por ciclos: cinco ideas de una misma temática, un issue por idea, imple
 ### Decidido después
 - La regla de victoria de Conquista se queda como está: capital enemiga 24 horas o 60 % de la producción mundial.
 - El proyecto es personal, no comercial.
+
+## Producción y altas de jugadores · 2027-01-01, tarde
+
+- Despliegue en un contenedor detrás de Traefik, con acceso de Google. Detalles en [despliegue.md](despliegue.md).
+- La primera versión usaba la lista de administradores del servidor y dejó fuera a un jugador. Ahora el juego tiene su propia lista.
+- Ventana «Jugadores» para administradores: altas, bajas y solicitudes de quien ha intentado entrar. El permiso se comprueba en el servidor en cada petición.
+- El script de despliegue rechaza las imágenes que no entienden la lista, porque dejarían entrar a cualquiera.

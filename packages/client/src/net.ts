@@ -94,3 +94,9 @@ export class Session {
   consult(): void { if (this.online) this.room?.send('consult'); }
   leave(): void { this.closed = true; void this.room?.leave(); }
 }
+
+export type PlayerBook = { admins: string[]; players: { email: string; by: string; at: number }[]; asks: { email: string; at: number }[] };
+export const me = async (): Promise<{ email: string | null; admin: boolean }> => { const r = await fetch(`${endpoint}/api/me`); return r.ok ? r.json() : { email: null, admin: false }; };
+const book = async (r: Response): Promise<PlayerBook> => { const data = await r.json().catch(() => ({})); if (!r.ok) throw new Error(data.error ?? `El servidor ha respondido ${r.status}`); return data; };
+export const playerBook = async (): Promise<PlayerBook> => book(await fetch(`${endpoint}/api/players`));
+export const changePlayers = async (what: 'add' | 'remove' | 'dismiss', email: string): Promise<PlayerBook> => book(await fetch(`${endpoint}/api/players${what === 'dismiss' ? '/asks' : ''}`, { method: what === 'add' ? 'POST' : 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }));

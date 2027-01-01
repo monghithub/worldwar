@@ -13,6 +13,9 @@ if [ $# -gt 0 ]; then TAG=$1; else
   docker build -q -t "worldwar:$TAG" .
   docker save "worldwar:$TAG" | gzip -1 | remoto "gunzip | sudo -n -u deploy docker load"
 fi
+# Una imagen que no entienda la lista actual dejaría entrar a cualquier cuenta de Google
+# shellcheck disable=SC2029
+remoto "sudo -n -u deploy docker run --rm --network none --entrypoint grep worldwar:$TAG -q WORLDWAR_ADMINS packages/server/src/index.ts" || { echo "worldwar:$TAG no existe o no comprueba la lista de jugadores"; exit 1; }
 remoto "sudo -n -u deploy tee $APP/compose.yaml >/dev/null" < deploy/compose.yaml
 # shellcheck disable=SC2029
 remoto "sudo -n -u deploy sh -c 'cd $APP && docker image inspect worldwar:$TAG >/dev/null && sed -i \"s|^IMAGEN=.*|IMAGEN=worldwar:$TAG|\" .env && docker compose up -d --wait --wait-timeout 90 && docker compose ps'"

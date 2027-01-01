@@ -33,6 +33,7 @@
     "e2e:team": "export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && mkdir -p data/shots && tools/e2e/serve.sh 2587 sh -c 'node tools/e2e/team.mjs $URL data/shots'",
     "e2e:deals": "export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && mkdir -p data/shots && tools/e2e/serve.sh 2586 sh -c 'node tools/e2e/deals.mjs $URL data/shots'",
     "e2e:helm": "export WORLDWAR_DB=$(mktemp -u --suffix=.db) && node --disable-warning=ExperimentalWarning --import tsx tools/e2e/scenario.mts && mkdir -p data/shots && tools/e2e/serve.sh 2589 sh -c 'node tools/e2e/helm.mjs $URL data/shots'",
+    "e2e:players": "mkdir -p data/shots && D=$(mktemp -d) && echo ana@ejemplo.com > $D/admins.txt && export WORLDWAR_ADMINS=$D/admins.txt WORLDWAR_JUGADORES=$D/jugadores.json WORLDWAR_CLAVE=solo-para-pruebas-solo-para-pruebas && tools/e2e/serve.sh 2584 sh -c 'node tools/e2e/players.mjs $URL data/shots'",
     "e2e:turns": "mkdir -p data/shots && tools/e2e/serve.sh 2593 sh -c 'node tools/e2e/turns.mjs $URL data/shots'"
   },
   "devDependencies": {

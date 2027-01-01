@@ -40,6 +40,7 @@ Reglas en `packages/sim/src/engine.ts` y números en `catalog.ts`. «Reglas» = 
 | G2 | Votar mejoras y jugar sin fin | Amenazas, modo cooperativo | team, equipo |
 | N1 | Negociar con el rival: trueque, tratado con fianza, apuesta | Negocios, Teléfono rojo | deals, tratos |
 | N2 | Anunciar que se protege a un país neutral | Países | deals, tratos |
+| U2 | Dar de alta y de baja a los jugadores, y aceptar solicitudes | Portada, solo administradores en producción | access, jugadores |
 | U1 | Jugar con el dedo en una pantalla estrecha | Todo | móvil (emulado) |
 
 Los números de unidades, edificios y estudios están en [reglas.md](reglas.md), que se genera desde el código.

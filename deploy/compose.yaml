@@ -7,7 +7,10 @@ services:
     stop_grace_period: 20s
     environment:
       TZ: Europe/Madrid
-    volumes: [datos:/data]
+      WORLDWAR_ADMINS: /acceso/admins.txt
+      WORLDWAR_CLAVE: ${CLAVE:?Define CLAVE en .env (openssl rand -hex 32)}
+    volumes: ["datos:/data", "./acceso:/acceso:ro"]
+    group_add: ["${GRUPO:?Define GRUPO en .env (id -g del usuario de despliegue)}"]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
@@ -24,10 +27,11 @@ services:
       traefik.http.routers.worldwar.rule: "Host(`${DOMINIO:?Define DOMINIO en .env}`)"
       traefik.http.routers.worldwar.tls.certresolver: letsencrypt
       # Sin autenticación previa no arranca: es a propósito
-      traefik.http.routers.worldwar.middlewares: "${MIDDLEWARES:?Define MIDDLEWARES en .env (acceso con Google)},worldwar-cabeceras"
+      traefik.http.routers.worldwar.middlewares: "${MIDDLEWARES:?Define MIDDLEWARES en .env (acceso con Google)},worldwar-cabeceras,worldwar-clave"
       traefik.http.middlewares.worldwar-cabeceras.headers.contentTypeNosniff: "true"
       traefik.http.middlewares.worldwar-cabeceras.headers.referrerPolicy: strict-origin-when-cross-origin
       traefik.http.middlewares.worldwar-cabeceras.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.worldwar-clave.headers.customrequestheaders.X-WorldWar-Clave: ${CLAVE}
       traefik.http.services.worldwar.loadbalancer.server.port: "2567"
 
 volumes:

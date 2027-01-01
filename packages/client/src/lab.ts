@@ -2,6 +2,7 @@ import { html, nothing, type TemplateResult } from 'lit-html';
 import { skyEvents, type SkyEvent } from '@worldwar/sim';
 import { closeLab, laboratory } from './laboratory.ts';
 import { app, toast } from './app.ts';
+import { closePlayers, managing, playersWindow } from './players.ts';
 
 /** Vistas sin interfaz de juego: la cámara de fotos y el observatorio. Solo cambian lo que se ve en este navegador. */
 type Watch = { at: number; since: number; rate: number; event: SkyEvent };
@@ -13,7 +14,7 @@ export const scene = {
 const SPAN = 3.5 * 3_600_000, clock = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone: 'UTC' }), short = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeZone: 'UTC' });
 let events: SkyEvent[] | null = null;
 export const watching = () => scene.watch !== null;
-export const bare = () => scene.photo || scene.lab || watching();
+export const bare = () => scene.photo || scene.lab || managing() || watching();
 export function openLab(): void { scene.lab = true; app.render(); }
 /** Instante que enseña el observatorio. */
 export function watchTime(): number { const w = scene.watch!; return Math.min(w.event.at + SPAN, w.at + (performance.now() - w.since) * w.rate); }
@@ -21,7 +22,7 @@ const seek = (at: number, rate = scene.watch!.rate) => { scene.watch = { ...scen
 const choose = (event: SkyEvent) => { scene.watch = { event, at: event.at - (event.kind === 'season' ? 0 : 1.6 * 3_600_000), since: performance.now(), rate: event.kind === 'season' ? 1800 : 600 }; scene.focus(event); app.render(); };
 export function openObservatory(): void { events ??= skyEvents(Date.now()); choose(events[0]!); }
 export function togglePhoto(): void { scene.photo = !scene.photo; scene.symbols = scene.drift = false; app.render(); }
-export function closeBare(): void { const was = watching(); if (scene.lab) closeLab(); scene.lab = scene.photo = scene.drift = false; scene.watch = null; if (was) scene.home(); app.render(); }
+export function closeBare(): void { const was = watching(); if (scene.lab) closeLab(); if (managing()) closePlayers(); scene.lab = scene.photo = scene.drift = false; scene.watch = null; if (was) scene.home(); app.render(); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && bare()) closeBare(); });
 setInterval(() => { if (watching()) app.render(); }, 200);
 
@@ -31,6 +32,7 @@ const check = (k: 'symbols' | 'drift', text: string) => html`<label class="check
 
 export function bareBar(): TemplateResult {
   const w = scene.watch;
+  if (managing()) return playersWindow();
   if (scene.lab) return laboratory(closeBare);
   if (!w) return html`<div class="bare photo" role="toolbar" aria-label="Cámara de fotos"><button class="primary" @click=${save}>Guardar imagen</button>${app.view ? check('symbols', 'Con símbolos') : nothing}${check('drift', 'Vuelo lento')}<button @click=${closeBare}>Volver</button></div>`;
   const t = watchTime();
