@@ -37,6 +37,8 @@ Basta con subir a `main`:
 2. **Imagen:** se construye, se arranca como en producción y se comprueba que sin permiso no entra nadie. Solo si todo está en verde y es `main`, se publica en `ghcr.io/monghithub/worldwar`.
 3. **Servidor:** un cron ejecuta `deploy/actualizar.sh` cada 5 minutos. Si hay versión nueva y nadie está conectado, la pone en marcha. Si no arranca sana, o deja entrar sin permiso, vuelve a la anterior y no la reintenta.
 
+Las texturas y las dependencias van en capas propias que la CI reutiliza: una versión nueva solo descarga lo que cambia. Los textos se comprimen al compilar y el navegador los guarda, así que servirlos apenas gasta procesador.
+
 El servidor va a buscar la versión; GitHub no tiene ninguna clave suya. El estado queda en la última línea de `~/log/worldwar-cd.log`: `OK`, `PENDIENTE` (hay alguien conectado o falta instalar `compose.yaml`) o `ERROR`.
 
 ### Preparar el servidor

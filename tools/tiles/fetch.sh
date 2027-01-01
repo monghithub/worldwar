@@ -8,6 +8,8 @@ if [ "$(cat packages/client/public/tiles/.version 2>/dev/null)" != "$V" ]; then
   T=$(mktemp); trap 'rm -f "$T"' EXIT
   curl -fsSL --retry 3 -o "$T" "https://github.com/monghithub/worldwar/releases/download/$V/texturas.tar"
   echo "$SHA  $T" | sha256sum -c --quiet
-  tar -C packages/client/public -xf "$T" && echo "$V" > packages/client/public/tiles/.version
+  mkdir -p packages/client/public # no está en git
+  tar -C packages/client/public -xf "$T"
+  echo "$V" > packages/client/public/tiles/.version
 fi
 node tools/tiles/copy_flags.mjs

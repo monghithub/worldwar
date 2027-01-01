@@ -52,7 +52,8 @@ jobs:
       - run: npm run build
       - name: Construir
         run: |
-          docker build -t "$IMAGEN:$GITHUB_SHA" \
+          # Reutiliza las capas ya publicadas que no cambian (texturas, dependencias): el servidor no las vuelve a descargar
+          docker build -t "$IMAGEN:$GITHUB_SHA" --cache-from "$IMAGEN:main" --build-arg BUILDKIT_INLINE_CACHE=1 \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --label "worldwar.compose=$(sha256sum deploy/compose.yaml | cut -d' ' -f1)" .

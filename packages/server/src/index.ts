@@ -2,10 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
-import express from 'express';
 import { Access } from './access.ts';
 import { BattleRoom, CODE, openRooms } from './BattleRoom.ts';
 import { DecisionLog } from './journal.ts';
+import { statics } from './statics.ts';
 import { Store } from './store.ts';
 
 const port = Number(process.env.PORT ?? 2567);
@@ -34,7 +34,7 @@ const server = new Server({
       if (!CODE.test(code) || !existsSync(DecisionLog.path(code)) || (room && !room.analysable)) { res.status(404).json({ error: 'No hay decisiones de esa partida' }); return; }
       res.type('application/x-ndjson').attachment(`decisiones-${code}.jsonl`).send(readFileSync(DecisionLog.path(code)));
     });
-    if (existsSync(client)) app.use(express.static(client));
+    if (existsSync(client)) app.use(statics(client));
   },
 });
 server.define('battle', BattleRoom).filterBy(['code']);
