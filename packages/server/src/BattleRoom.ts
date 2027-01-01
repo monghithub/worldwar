@@ -19,6 +19,8 @@ type JoinOptions = { code?: unknown; token?: unknown; name?: unknown };
 
 /** Salas abiertas en este proceso, para anunciar las que esperan rival. */
 export const openRooms = new Map<string, BattleRoom>();
+/** Cada partida abierta ocupa memoria y procesador: por encima de esto no se abren más. */
+const MAX_ROOMS = 30;
 
 /** Partida 1 contra 1. El servidor es la única autoridad y cada jugador recibe solo lo que puede ver. */
 export class BattleRoom extends Room {
@@ -43,6 +45,7 @@ export class BattleRoom extends Room {
   override onCreate(o: JoinOptions): void {
     if (typeof o.code !== 'string' || !CODE.test(o.code)) throw new ServerError(400, 'Código de partida no válido');
     if (openRooms.has(o.code)) throw new ServerError(409, 'Esa partida ya está abierta: vuelve a intentarlo');
+    if (openRooms.size >= MAX_ROOMS) throw new ServerError(503, 'Hay demasiadas partidas abiertas: prueba dentro de un rato');
     this.code = o.code;
     const saved = BattleRoom.store.load(o.code);
     const now = new Date().setUTCHours(9, 0, 0, 0); // a las 9:00 UTC hay luz en Europa, África y buena parte de Asia

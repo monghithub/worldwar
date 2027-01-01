@@ -47,7 +47,7 @@ it('por HTTP: filtra antes del juego y solo administra quien debe', async () => 
   const host = `127.0.0.1:${(server.address() as AddressInfo).port}`, origin = `http://${host}`;
   const call = (method: string, path: string, email: string, body?: object, from = origin) => fetch(`${origin}${path}`, { method, headers: { ...as(email).headers, Origin: from, 'Content-Type': 'application/json' }, ...(body && { body: JSON.stringify(body) }) }).then(r => r.status);
   let dropped: Promise<void> = Promise.resolve();
-  const socket = (email: string) => new Promise<number>((res, rej) => request(origin, { headers: { ...as(email).headers, Connection: 'Upgrade', Upgrade: 'websocket' } }, r => { r.resume(); res(r.statusCode!); }).on('upgrade', (_r, s) => { dropped = new Promise(ok => s.on('close', () => ok())); s.on('error', () => {}); s.resume(); res(101); }).on('error', rej).end());
+  const socket = (email: string, from?: string) => new Promise<number>((res, rej) => request(origin, { headers: { ...as(email).headers, ...(from && { Origin: from }), Connection: 'Upgrade', Upgrade: 'websocket' } }, r => { r.resume(); res(r.statusCode!); }).on('upgrade', (_r, s) => { dropped = new Promise(ok => s.on('close', () => ok())); s.on('error', () => {}); s.resume(); res(101); }).on('error', rej).end());
 
   expect([await call('GET', '/', BERTO), await call('GET', '/api/players', BERTO), await socket(BERTO), reached]).toEqual([403, 403, 403, 0]);
   expect(a.list().asks.map(x => x.email)).toEqual([BERTO]);
@@ -55,6 +55,8 @@ it('por HTTP: filtra antes del juego y solo administra quien debe', async () => 
   expect(await call('POST', '/api/players', ANA, { email: 'nada' })).toBe(400);
   expect(await call('POST', '/api/players', ANA, { email: BERTO })).toBe(200);
   expect([await call('GET', '/', BERTO), await call('GET', '/api/players', BERTO), await call('POST', '/api/players', BERTO, { email: CLARA }), await socket(BERTO)]).toEqual([200, 403, 403, 101]);
+  // Otra web del dominio no puede abrir la conexión ni crear partidas con la sesión de quien juega
+  expect([await socket(BERTO, 'https://otra.ejemplo.com'), await socket(BERTO, 'null'), await socket(BERTO, origin), await call('POST', '/matchmake/joinOrCreate/battle', BERTO, {}, 'https://otra.ejemplo.com')]).toEqual([403, 403, 101, 403]); expect(a.list().asks).toEqual([]);
   expect(await call('DELETE', '/api/players', ANA, { email: BERTO })).toBe(200); await dropped;
   expect(await call('GET', '/', BERTO)).toBe(403); expect(JSON.parse(readFileSync(file, 'utf8')).players).toEqual([]);
   // La consola del servidor: su clave vale para la lista y para nada más

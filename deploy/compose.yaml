@@ -22,10 +22,10 @@ services:
     cpus: 1.5
     pids_limit: 64
     logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
-    networks: [proxy]
+    networks: [web]
     labels:
       traefik.enable: "true"
-      traefik.docker.network: proxy
+      traefik.docker.network: ${RED:-proxy}
       traefik.http.routers.worldwar.entrypoints: websecure
       traefik.http.routers.worldwar.rule: "Host(`${DOMINIO:?Define DOMINIO en .env}`)"
       traefik.http.routers.worldwar.tls.certresolver: letsencrypt
@@ -41,5 +41,7 @@ volumes:
   datos:
 
 networks:
-  proxy:
+  # Mejor una red solo para el juego y Traefik: así ninguna otra web del servidor puede hablar con él
+  web:
+    name: ${RED:-proxy}
     external: true
