@@ -1,0 +1,67 @@
+{
+ "conquest": {
+  "played": 8,
+  "decided": 8,
+  "hours": 105
+ },
+ "blitz": {
+  "played": 8,
+  "decided": 8,
+  "hours": 48
+ },
+ "keys": {
+  "played": 8,
+  "decided": 8,
+  "hours": 99
+ },
+ "coldwar": {
+  "played": 8,
+  "decided": 8,
+  "hours": 53
+ },
+ "spacerace": {
+  "played": 8,
+  "decided": 8,
+  "hours": 89
+ },
+ "defense": {
+  "played": 8,
+  "decided": 8,
+  "hours": 258
+ },
+ "turns": {
+  "played": 8,
+  "decided": 8,
+  "hours": 105
+ },
+ "empire": {
+  "played": 8,
+  "decided": 8,
+  "hours": 78
+ },
+ "shadows": {
+  "played": 8,
+  "decided": 8,
+  "hours": 24
+ },
+ "hidden": {
+  "played": 8,
+  "decided": 8,
+  "hours": 56
+ },
+ "siege": {
+  "played": 8,
+  "decided": 8,
+  "hours": 84
+ },
+ "tour": {
+  "played": 8,
+  "decided": 8,
+  "hours": 117
+ },
+ "loot": {
+  "played": 8,
+  "decided": 8,
+  "hours": 130
+ }
+}

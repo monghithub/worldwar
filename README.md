@@ -23,6 +23,10 @@ Desarrollo: `npm run dev:server` y `npm run dev:client` (http://localhost:5173).
 
 En la portada se elige entre jugar contra otra persona, contra una inteligencia del juego, ver IA contra IA o conectar una IA por consola (`npm run ia`). El panel Análisis explica cada decisión. Los torneos sin navegador se lanzan con `npm run torneo`. Todo está en [docs/inteligencias.md](docs/inteligencias.md).
 
+## Probar con personas
+
+Las partidas con personas apuntan datos de uso sin nombres; los administradores los ven en «Informe», en la portada. Qué se guarda: [docs/despliegue.md](docs/despliegue.md#datos-de-uso). Guion para una prueba entre dos: [docs/prueba.md](docs/prueba.md).
+
 ## Estructura
 
 | Ruta | Contenido |
@@ -38,7 +42,7 @@ En la portada se elige entre jugar contra otra persona, contra una inteligencia 
 
 ## Pruebas
 
-En GitHub corren los tipos, las pruebas, `npm run e2e:room`, `e2e:home`, `e2e:players` y una prueba de la imagen. Lo que llega a `main` en verde se despliega solo ([docs/despliegue.md](docs/despliegue.md)). `npm run check:clean` repite esos pasos en una copia nueva, solo con lo que va al repositorio.
+En GitHub corren los tipos, las pruebas, `npm run e2e:room`, `e2e:home`, `e2e:players`, `e2e:usage` y una prueba de la imagen. Lo que llega a `main` en verde se despliega solo ([docs/despliegue.md](docs/despliegue.md)). `npm run check:clean` repite esos pasos en una copia nueva, solo con lo que va al repositorio.
 `npm run check` pasa todo, también los navegadores (unos 5 minutos).
 `npm run e2e:duel` (dos navegadores, de la sala a la rendición), `npm run e2e:shots` (vistas y FPS) y `npm run e2e:assault` (misiles y asalto) necesitan Chrome, GPU, las texturas y `npm run build`.
 Con `MODE=webgl` delante, las dos últimas prueban WebGL2. Las capturas quedan en `data/shots`.

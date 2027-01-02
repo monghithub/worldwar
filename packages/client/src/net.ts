@@ -1,4 +1,5 @@
 import { Client, type Room } from '@colyseus/sdk';
+import type { Report } from '../../server/src/usage.ts';
 import { applyDelta, type Advice, type Command, type Decision, type Delta, type Slot, type View } from '@worldwar/sim';
 
 const endpoint = import.meta.env.DEV ? `${location.protocol}//${location.hostname}:2567` : location.origin;
@@ -90,13 +91,18 @@ export class Session {
   get gameTime(): number { return this.clockNow + (this.online ? (performance.now() - this.clockAt) * this.rate : 0); }
 
   send(c: Command): void { if (this.online) this.room?.send('command', c); else this.onError('Sin conexión: reintentando'); }
+  /** Datos de uso. Devuelve si se han enviado. */
+  usage(m: object): boolean { if (!this.online || !this.room) return false; this.room.send('usage', m); return true; }
   rewind(at: number): void { this.advice = null; if (this.online) this.room?.send('rewind', { at }); }
   consult(): void { if (this.online) this.room?.send('consult'); }
   leave(): void { this.closed = true; void this.room?.leave(); }
 }
 
 export type PlayerBook = { admins: string[]; players: { email: string; by: string; at: number }[]; asks: { email: string; at: number }[] };
-export const me = async (): Promise<{ email: string | null; admin: boolean }> => { const r = await fetch(`${endpoint}/api/me`); return r.ok ? r.json() : { email: null, admin: false }; };
+export const me = async (): Promise<{ email: string | null; admin: boolean; reports: boolean }> => { const r = await fetch(`${endpoint}/api/me`); return r.ok ? r.json() : { email: null, admin: false, reports: false }; };
+export type { Report };
+export const usageUrl = `${endpoint}/api/usage?raw`;
+export const usageReport = async (): Promise<Report> => { const r = await fetch(`${endpoint}/api/usage`); if (!r.ok) throw new Error(r.status === 403 ? 'Solo para administradores' : `El servidor ha respondido ${r.status}`); return r.json(); };
 const book = async (r: Response): Promise<PlayerBook> => { const data = await r.json().catch(() => ({})); if (!r.ok) throw new Error(data.error ?? `El servidor ha respondido ${r.status}`); return data; };
 export const playerBook = async (): Promise<PlayerBook> => book(await fetch(`${endpoint}/api/players`));
 export const changePlayers = async (what: 'add' | 'remove' | 'dismiss', email: string): Promise<PlayerBook> => book(await fetch(`${endpoint}/api/players${what === 'dismiss' ? '/asks' : ''}`, { method: what === 'add' ? 'POST' : 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }));

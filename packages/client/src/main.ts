@@ -15,6 +15,7 @@ import './keys.ts';
 import { ambience } from './sound.ts';
 import { Overlay } from './overlay.ts';
 import { animateFlags, startUi } from './ui.ts';
+import { watchUsage } from './usage.ts';
 import { World } from './world.ts';
 
 let lastFault = '';
@@ -211,6 +212,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { app.menu = null; ap
 if (params.has('e2e')) Object.assign(window, { ww: { orbit, world, engine, now, app, send, city: () => city } });
 
 startUi(join);
+watchUsage(engine);
 void refreshOpen();
 setInterval(() => { if (!app.view) void refreshOpen(); }, 4000);
 const code = params.get('partida'), name = localStorage.getItem('worldwar.name');
