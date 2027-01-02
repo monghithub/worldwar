@@ -5,7 +5,7 @@ const [url, dir] = process.argv.slice(2), b = await chromium.launch(launchOption
 const headers = email => ({ 'X-Auth-Request-Email': email, 'X-WorldWar-Clave': process.env.WORLDWAR_CLAVE });
 const wait = process.env.CI ? 90000 : 20000, must = (ok, text) => { if (!ok) throw new Error(text); };
 const visit = email => fetch(url, { headers: headers(email) }).then(r => r.status);
-const page = async (email, viewport = { width: 1280, height: 800 }) => { const c = await b.newContext({ viewport, extraHTTPHeaders: headers(email) }), p = await c.newPage(); p.setDefaultTimeout(wait + 10000); p.on('pageerror', e => errors.push(e.stack)); await p.goto(`${url}/?ligero`); await p.waitForSelector('.welcome form', { timeout: wait }); return p; };
+const page = async (email, viewport = { width: 1280, height: 800 }) => { const c = await b.newContext({ viewport, extraHTTPHeaders: headers(email) }), p = await c.newPage(); p.setDefaultTimeout(wait + 10000); p.on('pageerror', e => errors.push(e.stack)); await p.goto(`${url}/?e2e&ligero`); await p.waitForSelector('.welcome form', { timeout: wait }); return p; };
 try {
   must(await visit('berto@gmail.com') === 403, 'entra quien no está dado de alta');
   const ana = await page('ana@ejemplo.com');
