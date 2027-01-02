@@ -9,7 +9,7 @@ Casos de uso: [`docs/casos-de-uso.md`](docs/casos-de-uso.md). Números: [`docs/r
 
 ```bash
 npm install
-npm run assets:fetch   # texturas ya generadas (24 MB); para rehacerlas desde NASA y Natural Earth: npm run assets
+npm run assets:fetch   # texturas ya generadas (200 MB); para rehacerlas desde NASA y Natural Earth: npm run assets y tools/tiles/build_ground.sh
 npm run build
 npm start        # http://localhost:2567
 ```
@@ -57,7 +57,7 @@ Con `MODE=webgl` delante, las dos últimas prueban WebGL2. Las capturas quedan e
 
 Proyecto personal, no comercial.
 
-- NASA: Blue Marble, Black Marble, GIBS/VIIRS (nubes del 15-7-2023), SVS CGI Moon Kit y Deep Star Maps 2020.
+- NASA: Blue Marble (global y a 500 m), Black Marble, GIBS/VIIRS (nubes del 15-7-2023), SVS CGI Moon Kit y Deep Star Maps 2020.
 - Natural Earth: fronteras, países y ciudades (dominio público).
 - Planetas: texturas de [Solar System Scope](https://www.solarsystemscope.com/textures/), CC BY 4.0, reescaladas.
 - Banderas: [flag-icons](https://github.com/lipis/flag-icons), MIT.

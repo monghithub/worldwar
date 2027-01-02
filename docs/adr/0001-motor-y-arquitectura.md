@@ -20,5 +20,5 @@ En metros, 32 bits dan ~32 m de error a la distancia de la Luna y ~500 km a la d
 Iris Xe, Chrome 159, 1600×900: 60 fps en WebGPU (límite de la pantalla) en todas las vistas.
 
 ## Pendiente
-- Teselas con detalle progresivo: las texturas globales dan ~5 km por píxel, de ahí la altura mínima de 500 km.
+- ~~Teselas con detalle progresivo~~: hechas, ver ADR 0005.
 - Red y guardado: ver ADR 0002.

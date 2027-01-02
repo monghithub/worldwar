@@ -8,6 +8,7 @@ COPY packages/server/package.json packages/server/
 COPY packages/client/package.json packages/client/
 RUN npm ci --omit=dev --ignore-scripts -w @worldwar/server -w @worldwar/sim && npm cache clean --force
 # Lo que pesa y casi nunca cambia va en sus propias capas: una versión nueva solo descarga lo demás
+COPY packages/client/dist/ground packages/client/dist/ground
 COPY packages/client/dist/tiles packages/client/dist/tiles
 COPY packages/client/dist/flags packages/client/dist/flags
 COPY packages/sim/src packages/sim/src

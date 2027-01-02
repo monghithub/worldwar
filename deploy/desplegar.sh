@@ -8,7 +8,7 @@ APP=/home/deploy/apps/worldwar
 remoto() { ssh -o BatchMode=yes -o RemoteCommand=none -o RequestTTY=no "$SERVIDOR" "$@"; }
 if [ $# -gt 0 ]; then TAG=$1; else
   TAG=$(git rev-parse --short HEAD)$([ -z "$(git status --porcelain)" ] || echo "-$(date +%Y%m%d%H%M%S)")
-  [ -f packages/client/public/tiles/earth_day.webp ] || { echo "Faltan las texturas: npm run assets:fetch"; exit 1; }
+  [ -f packages/client/public/tiles/earth_day.webp ] && [ -f packages/client/public/ground/index.json ] || { echo "Faltan las texturas: npm run assets:fetch"; exit 1; }
   npm run -s build
   docker build -q -t "worldwar:$TAG" .
   docker save "worldwar:$TAG" | gzip -1 | remoto "gunzip | sudo -n -u deploy docker load"

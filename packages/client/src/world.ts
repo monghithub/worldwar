@@ -24,6 +24,7 @@ import {
 import { EarthDetailPlugin, SunsetPlugin } from './earthDetail.ts';
 import { Aurora } from './aurora.ts';
 import { EclipsePlugin } from './eclipse.ts';
+import { Ground } from './ground.ts';
 import { NightLightsPlugin } from './nightLights.ts';
 
 const SKY_GROUP = 0;
@@ -153,6 +154,9 @@ export class World {
   private readonly cover: Texture;
   private readonly detail: EarthDetailPlugin;
   private readonly sunset: SunsetPlugin;
+  readonly ground: Ground;
+  private readonly shell: Mesh;
+  private borders: LinesMesh | null = null;
   private highlight: LinesMesh | null = null;
 
   constructor(private readonly engine: AbstractEngine) {
@@ -227,7 +231,7 @@ export class World {
     ground.emissiveColor = new Color3(0.8, 0.8, 0.8);
     const cover = texture('clouds', true);
     cover.getAlphaFromRGB = true; this.cover = cover;
-    this.detail = new EarthDetailPlugin(ground, cover);
+    this.detail = new EarthDetailPlugin(ground, cover, (this.ground = new Ground(scene)));
     this.cityLights = new NightLightsPlugin(ground);
     this.grid = new DynamicTexture('powerGrid', { width: 1024, height: 512 }, scene, false);
     this.cityLights.mask = this.grid; this.paintLights([], () => 1);
@@ -243,7 +247,7 @@ export class World {
     paint.emissiveTexture = this.owners;
     paint.opacityTexture = this.owners;
     shell.material = paint;
-    shell.alphaIndex = 1;
+    shell.alphaIndex = 1; this.shell = shell;
 
     const clouds = globe('clouds', scene, EARTH_RADIUS + CLOUD_ALTITUDE, 256);
     const vapour = new PBRMaterial('vapour', scene);
@@ -299,7 +303,12 @@ export class World {
     this.cityLights.toSun.copyFrom(vec(toSun));
     // Las nubes dan una vuelta en unos 40 días de juego, hacia el este, como los vientos de latitudes medias
     const drift = (time / 86_400_000 / 40) % 1; this.cover.uOffset = -drift;
-    this.detail.flow.set(-drift, prefs.still ? 0 : (performance.now() / 4000) % 1000, Math.max(0, Math.min(1, (1.1e7 - altitude) / 3e6)), 0);
+    // De cerca las nubes son manchas sin detalle que taparían el suelo: se aclaran hasta una décima parte
+    const veil = 0.1 + 0.9 * Math.max(0, Math.min(1, (altitude - 2e5) / 1e6)); this.sunset.veil.x = veil;
+    // Y lo que flota sobre el suelo baja con la cámara, o la perspectiva lo separaría de su sitio
+    const float = (m: Mesh | LinesMesh | null, built: number, least: number) => m?.scaling.setAll((EARTH_RADIUS + Math.max(least, Math.min(built, (altitude * built) / 1e6))) / (EARTH_RADIUS + built));
+    float(this.shell, OWNER_ALTITUDE, 400); float(this.borders, BORDER_ALTITUDE, 800); float(this.highlight, BORDER_ALTITUDE * 2, 1200);
+    this.detail.flow.set(-drift, prefs.still ? 0 : (performance.now() / 4000) % 1000, Math.max(0, Math.min(1, (1.1e7 - altitude) / 3e6)), veil);
     this.detail.sun.set(toSun.x, toSun.y, toSun.z, Math.max(0, Math.min(1, (4e6 - altitude) / 2.8e6)));
     this.sunset.sun.copyFrom(this.detail.sun);
     // Una sola luz solar: apunta según el cuerpo que se está viendo, porque cada planeta tiene el Sol en otra dirección
@@ -351,7 +360,7 @@ export class World {
   }
 
   showBorders(countries: readonly CountryShape[]): void {
-    this.lines('borders', countries, new Color3(0.75, 0.85, 1), 0.13, BORDER_ALTITUDE);
+    this.borders = this.lines('borders', countries, new Color3(0.75, 0.85, 1), 0.13, BORDER_ALTITUDE);
   }
 
   /** Colorea cada país según su dueño. */

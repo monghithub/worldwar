@@ -5,7 +5,7 @@ import '@babylonjs/core/Engines/WebGPU/Extensions/index';
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { celestialAt, countryAt, dot, sub, toLatLon, unitType, type CountryShape, type LatLon, type UnitView } from '@worldwar/sim';
 import { app, colorOf, nation, number, send, toast, type MenuItem } from './app.ts';
-import { OrbitCamera } from './camera.ts';
+import { CLOSE_ALTITUDE, MIN_ALTITUDE, OrbitCamera } from './camera.ts';
 import { City } from './city.ts';
 import { refreshOpen } from './lobby.ts';
 import { bare, scene as lab, watching, watchTime } from './lab.ts';
@@ -42,6 +42,7 @@ world.enablePostProcessing();
 const overlay = new Overlay(document.querySelector('#overlay')!, orbit);
 const shapes = (await fetch(`${import.meta.env.BASE_URL}tiles/countries.json`).then(r => { if (!r.ok) throw new Error(`countries.json: ${r.status}`); return r.json(); })) as CountryShape[];
 world.showBorders(shapes);
+void world.ground.open().then(ok => { if (ok) MIN_ALTITUDE.earth = CLOSE_ALTITUDE; });
 
 /** Antes de entrar en una partida se enseña la Tierra con Europa y África de día. */
 const NOON = new Date().setUTCHours(11, 0, 0, 0);
@@ -54,6 +55,7 @@ world.scene.onBeforeRenderObservable.add(() => {
   orbit.update(sky);
   orbit.drift = lab.drift ? 1.2 : 0;
   world.update(sky, orbit.position, watching() ? 0 : stormLevel(), now());
+  if (orbit.focus === 'earth') world.ground.update(orbit.at, orbit.altitude, orbit.camera.fov, { w: engine.getRenderWidth(), h: engine.getRenderHeight() });
   if (app.view?.mars.stage) void world.terraform(app.view.mars.stage);
   // Un símbolo que falle no debe dejar sin planeta a quien juega
   try { if (bare() && !lab.symbols) overlay.begin(); else overlay.draw(sky, app.view, now()); } catch (e) { if (String(e) !== lastFault) console.error(lastFault = String(e), e); }
