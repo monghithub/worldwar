@@ -6,6 +6,7 @@ import { chronicle } from './chronicle.ts';
 import { missionNote } from './campaign.ts';
 import { mindPanel } from './mindPanel.ts';
 import { flagCanvas } from './ui.ts';
+import { survey } from './usage.ts';
 
 const W = 300, H = 92, HOUR = 3_600_000;
 const fmt = (k: number, x: number) => ('pct' in METRICS[k]! ? `${(x * 100).toFixed(1).replace('.', ',')} %` : number(x));
@@ -36,7 +37,7 @@ export function ended(v: View): TemplateResult {
   const s = [v.me, v.rival!], row = (t: string, k: 'conquered' | 'killed' | 'lost' | 'built' | 'studied' | 'launched') => html`<tr><th>${t}</th>${s.map(p => html`<td>${p.stats[k]}</td>`)}</tr>`, h = v.history, end = h?.samples.at(-1)?.h ?? 0;
   if (h && at < 0) at = end;
   const goals = [v.me.affairs.objectives, v.rivalObjectives ?? []];
-  return html`<div class="ended"><div>${flagCanvas(won || shared ? v.me.flag : v.rival!.flag, 'small')}<h1>${won ? 'Victoria' : 'Derrota'}</h1><p>${shared ? 'Entre los dos' : nameOf(v, r.winner)}: ${why}, tras ${hoursText((r.at - v.startedAt) / HOUR)} de campaña.</p>${missionNote(v)}${defenseNote(v)}
+  return html`<div class="ended"><div>${flagCanvas(won || shared ? v.me.flag : v.rival!.flag, 'small')}<h1>${won ? 'Victoria' : 'Derrota'}</h1><p>${shared ? 'Entre los dos' : nameOf(v, r.winner)}: ${why}, tras ${hoursText((r.at - v.startedAt) / HOUR)} de campaña.</p>${missionNote(v)}${defenseNote(v)}${survey()}
     ${h && h.samples.length > 1 ? html`<div class="replay"><button @click=${() => play(v)}>${playing ? 'Pausa' : 'Repetir en el mapa'}</button><input type="range" aria-label="Hora de la partida" min="0" max=${end} step="any" .value=${String(at)} @input=${(e: Event) => { playing = false; seek(v, Number((e.target as HTMLInputElement).value)); }} /><small>${hoursText(at)}</small></div>
       <p class="legend"><span><i style=${`background:${v.me.color}`}></i>${v.me.name}</span><span><i class="dashed" style=${`color:${v.rival!.color}`}></i>${v.rival!.name}</span></p>
       <div class="charts">${METRICS.map((_, k) => chart(v, k))}</div>` : nothing}

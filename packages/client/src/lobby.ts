@@ -7,7 +7,8 @@ import { campaign, launch } from './campaign.ts';
 import { openLab, openObservatory } from './lab.ts';
 import { forgetGame, keptGames } from './games.ts';
 import { guideCard, WAYS, type Way } from './guides.ts';
-import { canManage, openPlayers, pending, refreshAdmin } from './players.ts';
+import { openReport, usageNotice } from './usage.ts';
+import { canManage, canRead, openPlayers, pending, refreshAdmin } from './players.ts';
 import { brainOptions, brainOrder, designer } from './mindPanel.ts';
 import { flagCanvas } from './ui.ts';
 
@@ -52,7 +53,7 @@ export function welcome(join: (code: string, name: string) => Promise<void>): Te
     <form @submit=${(e: Event) => { e.preventDefault(); void go(local.code ? local.code : newCode()); }}>
       <label>Tu nombre<input name="name" maxlength="24" autocomplete="nickname" .value=${live(local.name)} @input=${(e: InputEvent) => { local.name = (e.target as HTMLInputElement).value; }} autofocus /></label>
       <label>Código de partida <span class="dim">(vacío para crear una nueva)</span><input name="code" maxlength="12" autocomplete="off" .value=${live(local.code)} @input=${(e: InputEvent) => { local.code = (e.target as HTMLInputElement).value.toUpperCase().replace(/[^A-Z0-9]/g, ''); app.render(); }} /></label>
-      <button class="primary" ?disabled=${local.busy} ?hidden=${choosing && way() === 'campaign'}>${local.busy ? 'Conectando…' : local.code ? (invited ? 'Aceptar la invitación' : 'Entrar en la partida') : 'Crear partida'}</button>${choosing ? html` <button type="button" @click=${openObservatory}>Observatorio</button> <button type="button" @click=${openLab}>Laboratorio de IA</button>${canManage() ? html` <button type="button" @click=${openPlayers}>Jugadores${pending() ? html` <b class="badge" aria-label="${pending()} solicitudes">${pending()}</b>` : nothing}</button>` : nothing}` : nothing}
+      <button class="primary" ?disabled=${local.busy} ?hidden=${choosing && way() === 'campaign'}>${local.busy ? 'Conectando…' : local.code ? (invited ? 'Aceptar la invitación' : 'Entrar en la partida') : 'Crear partida'}</button>${choosing ? html` <button type="button" @click=${openObservatory}>Observatorio</button> <button type="button" @click=${openLab}>Laboratorio de IA</button>${canManage() ? html` <button type="button" @click=${openPlayers}>Jugadores${pending() ? html` <b class="badge" aria-label="${pending()} solicitudes">${pending()}</b>` : nothing}</button>` : nothing}${canRead() ? html` <button type="button" @click=${openReport}>Informe</button>` : nothing}` : nothing}
       ${local.error ? html`<p class="error" role="alert">${local.error}</p>` : nothing}
     </form>
     ${local.open.length ? html`<h2>Esperando rival</h2><ul class="open">${local.open.map(g => html`<li><span>${g.host}</span><button @click=${() => go(g.code)} ?disabled=${local.busy}>Jugar contra ${g.host}</button></li>`)}</ul>` : nothing}
@@ -92,7 +93,7 @@ export function lobby(v: View): TemplateResult {
   }}>${text}</button>`;
   const link = `${location.origin}/?partida=${v.code}`;
   return html`<main class="lobby">
-    <header><h1>Prepara tu nación</h1><p class="dim">Partida <b>${v.code}</b> <button @click=${() => navigator.clipboard?.writeText(link).then(() => { local.error = 'Enlace copiado'; app.render(); })}>Copiar enlace de invitación</button> ${local.error === 'Enlace copiado' ? 'Copiado' : html`<span class="link">${link}</span>`}</p></header>
+    <header><h1>Prepara tu nación</h1><p class="dim">Partida <b>${v.code}</b> <button @click=${() => navigator.clipboard?.writeText(link).then(() => { local.error = 'Enlace copiado'; app.render(); })}>Copiar enlace de invitación</button> ${local.error === 'Enlace copiado' ? 'Copiado' : html`<span class="link">${link}</span>`}</p>${usageNotice()}</header>
     <section class="modes"><div role="radiogroup" aria-label="Modo de juego">${(Object.keys(MODES) as ModeId[]).map(id => html`<button role="radio" aria-checked=${v.mode === id} @click=${() => send('mode', { mode: id })}><b>${MODES[id].name}</b><small>${MODES[id].about}</small></button>`)}</div>
 </section>
     <section class="cardrow">${guideCard(v.mode, v.robots.some(Boolean))}${seat(v)}</section>

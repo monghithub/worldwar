@@ -22,7 +22,7 @@ jobs:
 
   navegador:
     runs-on: ubuntu-latest
-    strategy: { matrix: { prueba: [room, home, players] } }
+    strategy: { matrix: { prueba: [room, home, players, usage] } }
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7

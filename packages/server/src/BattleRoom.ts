@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { Room, ServerError, type Client } from '@colyseus/core';
-import { consult, facts, isLab, note, think, TOPICS, DeltaEncoder, Game, NavGrid, RULES, viewFor, type Command, type Decision, type GridData, type Nation, type Slot, type Topic } from '@worldwar/sim';
+import { consult, facts, isLab, note, think, TOPICS, DeltaEncoder, Game, NavGrid, RULES, viewFor, type Command, type Decision, type GameState, type GridData, type Nation, type Slot, type Topic } from '@worldwar/sim';
 import { DecisionLog, parseReport, type Effect } from './journal.ts';
 import type { Store } from './store.ts';
 import { Timeline } from './timeline.ts';
+import { UsageLog } from './usage.ts';
 
 const data = (f: string) => JSON.parse(readFileSync(new URL(`../../sim/data/${f}.json`, import.meta.url), 'utf8')) as unknown;
 const nations = data('countries') as Nation[];
@@ -36,9 +37,12 @@ export class BattleRoom extends Room {
   private viewIn = 0;
   private saveIn = SAVE_MS;
   private resumeSpeed = 1;
+  /** Última fase vista por el reloj. Una rendición cambia la fase entre dos pasos, así que no basta con comparar dentro de uno. */
+  private phase: GameState['phase'] = 'lobby';
   private droppedAt = 0;
   private code = '';
   private log: DecisionLog | null = null;
+  private usage: UsageLog | null = null;
   private readonly timeline = new Timeline();
   private readonly advisedAt: [number, number] = [0, 0];
 
@@ -56,12 +60,14 @@ export class BattleRoom extends Room {
       this.game.state.speed = 0;
       for (const p of this.game.state.players) if (p) p.connected = this.automatic(p.slot);
     }
+    this.phase = this.game.state.phase;
     openRooms.set(this.code, this);
     this.setPatchRate(null);
     this.onMessage('command', (client: Client, m: unknown) => this.receive(client, m));
     this.onMessage('report', (client: Client, m: unknown) => this.report(client, m));
     this.onMessage('rewind', (client: Client, m: unknown) => this.rewind(client, m));
     this.onMessage('consult', (client: Client) => this.advise(client));
+    this.onMessage('usage', (client: Client, m: unknown) => { const slot = this.seats.indexOf(client) as Slot | -1; if (slot !== -1 && this.usage?.report(slot, m) && this.game.state.phase === 'ended') this.track(); });
     this.onMessage('minds', (client: Client) => this.sendLog(client));
     // Reloj propio: el de la sala lo adelantan también otros temporizadores de Colyseus y su delta no es fiable
     let last = performance.now();
@@ -147,6 +153,7 @@ export class BattleRoom extends Room {
       const other = (1 - slot) as Slot; if (this.automatic(other)) { s.players[other] = null; s.robots[other] = null; s.minds[other] = null; }
     }
     else if (s.phase === 'playing') {
+      this.usage?.drop(slot);
       if (s.speed > 0) this.resumeSpeed = s.speed;
       s.speed = 0;
       this.droppedAt = Date.now();
@@ -174,6 +181,7 @@ export class BattleRoom extends Room {
     const slot = this.seats.indexOf(client) as Slot | -1;
     if (slot === -1 || typeof m !== 'object' || m === null || typeof (m as Command).type !== 'string') return;
     const error = this.game.command(slot, m as Command);
+    this.usage?.order(slot, (m as Command).type, error);
     if (error) client.send('rejected', error);
     else {
       if ((m as Command).type === 'speed') this.agreeSpeed(client);
@@ -194,11 +202,14 @@ export class BattleRoom extends Room {
   }
 
   private update(ms: number): void {
-    const s = this.game.state, phase = s.phase;
+    const s = this.game.state;
     this.game.tick(Math.min(ms, 1000) / 1000);
+    // Una partida guardada abre registro cuando vuelve alguien, no al cargarse
+    if (!this.usage && s.phase === 'playing' && this.seats.some(Boolean) && UsageLog.worth(s)) this.usage = new UsageLog(s, s.now - s.startedAt > 60_000);
+    if (this.seats.some(Boolean)) this.usage?.tick(ms, this.game);
     if (s.phase === 'playing' && (s.speed > 0 || s.tactical)) for (const slot of [0, 1] as const) if (s.minds[slot]) { const t = think(this.game, slot); this.publish([...t.decisions, ...t.effects]); }
     if (this.alone && this.timeline.take(s)) for (const c of this.seats) c?.send('minds', { points: this.timeline.times });
-    if (s.phase !== phase) { this.save(); if (s.phase === 'ended') BattleRoom.store.finish(this.code, s); }
+    if (s.phase !== this.phase) { this.phase = s.phase; this.save(); if (s.phase === 'ended') { BattleRoom.store.finish(this.code, s); this.usage?.finish(s); this.track(); } }
     if ((this.viewIn -= ms) <= 0) { this.viewIn = s.tactical ? TACTICAL_VIEW_MS : VIEW_MS; this.push(); }
     if ((this.saveIn -= ms) <= 0) { this.saveIn = SAVE_MS; this.save(); }
   }
@@ -210,7 +221,10 @@ export class BattleRoom extends Room {
     }
   }
 
+  /** El registro de uso es secundario: si falla, la partida sigue. */
+  private track(): void { if (this.usage) try { BattleRoom.store.track(this.usage.id, this.usage.data); } catch (e) { console.error('No se ha podido guardar el uso:', e); } }
   private save(): void {
     if (this.game.state.phase !== 'lobby') BattleRoom.store.save(this.code, { state: this.game.state, tokens: this.tokens });
+    this.track();
   }
 }

@@ -247,3 +247,10 @@ Trabajo por ciclos: cinco ideas de una misma temática, un issue por idea, imple
 - La primera versión usaba la lista de administradores del servidor y dejó fuera a un jugador. Ahora el juego tiene su propia lista.
 - Ventana «Jugadores» para administradores: altas, bajas y solicitudes de quien ha intentado entrar. El permiso se comprueba en el servidor en cada petición.
 - El script de despliegue rechaza las imágenes que no entienden la lista, porque dejarían entrar a cualquiera.
+
+## Ciclo 32 · Partida real (#158–#162) · 2027-01-02
+
+- Registro de uso por sesión, aviso en la sala, encuesta de cuatro preguntas cerradas e informe para administradores, que compara con 104 partidas entre inteligencias (ocho por modo).
+- Lo que llega de la red no se escribe tal cual: paneles y dispositivos salen de listas cerradas, y de las órdenes solo se cuentan los tipos que el motor conoce. Una prueba busca nombres, país y código en el registro.
+- Corregido: las rendiciones no llegaban al salón de la fama, porque la fase cambiaba entre dos pasos del reloj y la sala no lo veía.
+- Falta: jugar la prueba de [prueba.md](prueba.md). El equilibrio se ajustará con esos datos.

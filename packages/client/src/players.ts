@@ -3,14 +3,15 @@ import { app } from './app.ts';
 import { changePlayers, me, playerBook, type PlayerBook } from './net.ts';
 
 /** Ventana «Jugadores»: altas y bajas. Solo la ven los administradores, y el servidor comprueba el permiso en cada petición. */
-const st = { admin: false, open: false, busy: false, text: '', error: '', done: '', sure: '', book: null as PlayerBook | null };
+const st = { admin: false, reports: false, open: false, busy: false, text: '', error: '', done: '', sure: '', book: null as PlayerBook | null };
 const day = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium', timeStyle: 'short' });
 export const managing = () => st.open;
 export const canManage = () => st.admin;
+export const canRead = () => st.reports;
 export const pending = () => st.book?.asks.length ?? 0;
 
 export async function refreshAdmin(): Promise<void> {
-  try { st.admin = (await me()).admin; if (st.admin) st.book = await playerBook(); } catch (e) { if (st.open) st.error = e instanceof Error ? e.message : 'No se ha podido leer la lista'; }
+  try { const who = await me(); st.admin = who.admin; st.reports = who.reports; if (st.admin) st.book = await playerBook(); } catch (e) { if (st.open) st.error = e instanceof Error ? e.message : 'No se ha podido leer la lista'; }
 }
 export function openPlayers(): void { Object.assign(st, { open: true, error: '', done: '', sure: '' }); app.render(); void refreshAdmin().then(() => app.render()); }
 export function closePlayers(): void { st.open = false; app.render(); }

@@ -68,6 +68,14 @@ Se guardan las 4 últimas imágenes (`docker images worldwar`). La vuelta atrás
 
 Partidas, resultados y decisiones de las IA están en el volumen `worldwar_datos`. Cada noche `deploy/copia.sh` guarda las partidas, los resultados y la lista de jugadores en `~/copias/worldwar` (14 días). Esas copias están en el mismo servidor: conviene llevarlas también fuera.
 
+### Datos de uso
+
+La tabla `usage` guarda una fila por sesión con alguna persona: duración, paneles abiertos, tipos de orden y de rechazo, pausas, cortes, fps, tipo de dispositivo y la encuesta final. No lleva nombres, correos, IP, países, código de partida ni textos, y solo apunta el día, no la hora. Entre muy pocos jugadores, quien administra puede deducir de quién es una sesión por el día y el modo.
+
+Se borra a los 90 días, al arrancar y cada seis horas. Las copias nocturnas la incluyen, así que lo borrado tarda hasta 14 días más en desaparecer de ellas. El informe (`/api/usage`) es solo para administradores; en local, solo para el propio equipo.
+
+`npm run referencia` recalcula la duración de cada modo entre inteligencias (`packages/server/src/bots.json`), con la que se compara. Hay que repetirlo si cambian las reglas.
+
 ## Límites
 
 - La IA por consola no puede conectarse a un servidor con acceso de Google: se usa en local.

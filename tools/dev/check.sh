@@ -12,5 +12,5 @@ run asalto npm run -s e2e:assault; settle # aparte: abre dos ciudades en 3D
 run individual npm run -s e2e:solo; settle
 run tierra npm run -s e2e:earth; settle # las vistas de la Tierra, en los dos motores: avisan si un sombreador no compila
 run tierra-gl env MODE=webgl TAG=webgl npm run -s e2e:earth; settle
-run cielo npm run -s e2e:sky; run mandos npm run -s e2e:helm; run movil npm run -s e2e:mobile; run equipo npm run -s e2e:team; run tratos npm run -s e2e:deals; run jugadores npm run -s e2e:players; settle
+run cielo npm run -s e2e:sky; run mandos npm run -s e2e:helm; run movil npm run -s e2e:mobile; run equipo npm run -s e2e:team; run tratos npm run -s e2e:deals; run jugadores npm run -s e2e:players; run uso npm run -s e2e:usage; settle
 grep -E "Tests " data/check/pruebas.log; exit $bad
