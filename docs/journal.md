@@ -254,3 +254,11 @@ Trabajo por ciclos: cinco ideas de una misma temática, un issue por idea, imple
 - Lo que llega de la red no se escribe tal cual: paneles y dispositivos salen de listas cerradas, y de las órdenes solo se cuentan los tipos que el motor conoce. Una prueba busca nombres, país y código en el registro.
 - Corregido: las rendiciones no llegaban al salón de la fama, porque la fase cambiaba entre dos pasos del reloj y la sala no lo veía.
 - Falta: jugar la prueba de [prueba.md](prueba.md). El equilibrio se ajustará con esos datos.
+
+## Ciclo 33 · El suelo a 500 metros (#163–#165) · 2027-01-02
+
+- Teselas de Blue Marble en tres niveles, que se cargan según la vista. La cámara baja de 500 a 150 km. Detalles en el [ADR 0005](adr/0005-teselas-del-suelo.md).
+- Fronteras, colores de los dueños y selección bajan con la cámara: a 4 km de altura la perspectiva los separaba de su sitio.
+- Las nubes se aclaran de cerca. El primer intento no hacía nada, porque el ruido de los bordes se aplicaba después.
+- `npm run e2e:ground` comprueba niveles, antimeridiano, arrastre y altura mínima en los dos motores.
+- Falta: fronteras más finas y luces nocturnas con detalle. Probarlo en un teléfono real.

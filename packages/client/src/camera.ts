@@ -8,8 +8,9 @@ import {
 
 /** Identificador de un cuerpo de `Celestial.bodies`. */
 export type Focus = string;
-/** Más cerca no hay detalle en las texturas actuales (unos 5 km por píxel). */
-const MIN_ALTITUDE: Record<string, number> = { earth: 500_000, moon: 120_000 };
+/** Más cerca no hay detalle. En la Tierra baja a CLOSE_ALTITUDE cuando hay teselas del suelo (ground.ts). */
+export const CLOSE_ALTITUDE = 150_000;
+export const MIN_ALTITUDE: Record<string, number> = { earth: 500_000, moon: 120_000 };
 const MAX_ALTITUDE = 1.2e13;
 import { prefs } from './prefs.ts';
 
@@ -33,7 +34,8 @@ export class OrbitCamera {
   position: Vec3 = { x: 0, y: 0, z: 0 };
 
   private readonly rotation = new Quaternion();
-  private at: LatLon = { lat: 25, lon: 15 };
+  /** Punto de la superficie que queda debajo. */
+  at: LatLon = { lat: 25, lon: 15 };
   private sky!: Celestial;
   private flight: { from: View; start: number } | null = null;
   private pan: { at: LatLon; altitude: number; toAt: LatLon; toAltitude: number; start: number } | null = null;

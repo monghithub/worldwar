@@ -2,6 +2,7 @@ node_modules/
 dist/
 /data/
 packages/client/public/tiles/
+packages/client/public/ground/
 *.log
 .vite/
 packages/client/public/flags/

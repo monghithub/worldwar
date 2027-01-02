@@ -37,7 +37,8 @@
     "e2e:players": "mkdir -p data/shots && D=$(mktemp -d) && echo ana@ejemplo.com > $D/admins.txt && export WORLDWAR_ADMINS=$D/admins.txt WORLDWAR_JUGADORES=$D/jugadores.json WORLDWAR_CLAVE=solo-para-pruebas-solo-para-pruebas && tools/e2e/serve.sh 2584 sh -c 'node tools/e2e/players.mjs $URL data/shots'",
     "e2e:turns": "mkdir -p data/shots && tools/e2e/serve.sh 2593 sh -c 'node tools/e2e/turns.mjs $URL data/shots'",
     "e2e:usage": "mkdir -p data/shots && tools/e2e/serve.sh 2583 sh -c 'node tools/e2e/usage.mjs $URL data/shots'",
-    "referencia": "node --import tsx tools/ia/referencia.mts"
+    "referencia": "node --import tsx tools/ia/referencia.mts",
+    "e2e:ground": "mkdir -p data/shots && tools/e2e/serve.sh ${PUERTO:-2582} sh -c 'node tools/e2e/ground.mjs $URL data/shots $MODE'"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
